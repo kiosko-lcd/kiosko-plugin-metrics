@@ -116,8 +116,8 @@ Uses: `metrics/grafana`.
 | Option | Type | Default | |
 |---|---|---|---|
 | `link` | string | `""` | Panel link. In Grafana, the panel's menu → Share → Link, or its address while viewing it alone. Its dashboard, panel, variables and time range are used; the picture is asked to the Grafana of the widget's profile, never to the host in the link. |
-| `width` | number | `480` | Width. Grafana draws the panel at this size: give it your tile's, and it fills it (the editor's preview says when they differ). Grafana's renderer draws at least 1000 × 500 unless it is started with BROWSER_MIN_WIDTH and BROWSER_MIN_HEIGHT lower. |
-| `height` | number | `300` | Height |
+| `width` | number | `0` | Width. 0: the tile's own, so the panel fills it sharp (Kiosko 0.2.21 or later; before it, 480). Another value: Grafana draws the panel that wide, and the picture is fitted into the tile. |
+| `height` | number | `0` | Height. 0: the tile's own (before Kiosko 0.2.21, 300). |
 | `historyMs` | duration (ms) | `0` | The last. 0: the link's own time range (or the dashboard's). |
 | `theme` | `dark` \| `light` | `"dark"` | Grafana's theme |
 
@@ -238,12 +238,32 @@ minutes, hidden, so it doesn't light the panel up again when it comes back.
   its dashboard, variables and time range are used. The request always
   goes to the Grafana of the source's profile, never to the host in the
   link, so the token stays there.
-- Grafana draws at the **width and height** given: your tile's, and the
-  picture fills it (the editor's preview says when they differ). The
-  renderer service draws at least **1000 × 500** unless it is started with
-  `BROWSER_MIN_WIDTH` and `BROWSER_MIN_HEIGHT` lower (`scripts/e2e.sh`
-  uses 160 and 100); otherwise a smaller tile gets a larger picture,
-  shrunk.
+- Grafana draws the panel at **the tile's own size**, which Kiosko 0.2.21
+  and later tell the widget: the picture fills the tile pixel for pixel.
+  A zoomed tile gets Grafana's `scale`, so its text is bigger and still
+  sharp. Width and height in the options, when set, win (the picture is
+  then fitted into the tile); before Kiosko 0.2.21 the widget asks for
+  480 × 300. Grafana's *Powered by* badge is left out (`hideLogo`), since
+  it covers the title of a small panel.
+- The renderer service draws **nothing smaller than 1000 × 500** unless it
+  is started with lower `BROWSER_MIN_WIDTH` and `BROWSER_MIN_HEIGHT`; a
+  smaller tile then gets a bigger picture, shrunk until its text can't be
+  read. Start it with a minimum at most the size of your smallest panel
+  tile, for example:
+
+  ```sh
+  docker run -d --name renderer -p 8081:8081 \
+    -e AUTH_TOKEN=<a shared secret> \
+    -e BROWSER_MIN_WIDTH=160 -e BROWSER_MIN_HEIGHT=100 \
+    grafana/grafana-image-renderer
+  ```
+
+  with Grafana's `GF_RENDERING_SERVER_URL=http://<renderer>:8081/render`,
+  `GF_RENDERING_CALLBACK_URL=http://<grafana>:3000/` and
+  `GF_RENDERING_RENDERER_TOKEN` set to the same secret. When a tile is
+  smaller than what the renderer draws, the editor's preview of the tile
+  says so, with the two variables to set (`scripts/e2e.sh` uses 160 and
+  100).
 - A render takes seconds and a browser's worth of CPU on the Grafana side:
   the widget asks every 5 minutes by default.
 

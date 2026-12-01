@@ -1,9 +1,12 @@
 /**
  * `metrics/panel`: a Grafana panel as Grafana draws it, through its render
- * API, at the size given (the tile's, for a perfect fit) and fitted into
- * the tile whole.
+ * API, at the tile's own size and zoom (Kiosko tells the fetch, `fetchSize`)
+ * or at a size given, and fitted into the tile whole. Grafana's renderer
+ * draws nothing smaller than its minimum (1000 × 500 unless started with a
+ * lower `BROWSER_MIN_WIDTH` / `BROWSER_MIN_HEIGHT`): a picture bigger than
+ * asked is fitted too, and the editor's preview says how to start it.
  */
-import { defineWidget, t, type FetchContext, type Graphics, type Image } from '@kiosko/sdk';
+import { defineWidget, t, type FetchContext, type FetchSize, type Graphics, type Image } from '@kiosko/sdk';
 import { clamp, clipped, drawMessage, lineHeight, MIN_PX, type Ctx } from './draw.ts';
 import { parsePanelLink, renderPanel, type RenderOptions } from './grafana.ts';
 import { connection, failureOf, type Failure, type Fetch } from './http.ts';
@@ -24,20 +27,27 @@ export const panelOptions = t.object({
     ),
   }),
   width: t.integer({
-    default: 480,
-    min: 100,
+    default: 0,
+    min: 0,
     max: 3000,
     unit: 'px',
     label: L('Width', 'Ancho', 'Breite', '宽度', '寬度'),
     help: L(
-      'Grafana draws the panel at this size: give it your tile\'s, and it fills it (the editor\'s preview says when they differ). Grafana\'s renderer draws at least 1000 × 500 unless it is started with BROWSER_MIN_WIDTH and BROWSER_MIN_HEIGHT lower.',
-      'Grafana dibuja el panel a este tamaño: dale el de tu tesela y la llena (la vista previa del editor avisa si no coinciden). El renderizador de Grafana dibuja como mínimo 1000 × 500 salvo que se arranque con BROWSER_MIN_WIDTH y BROWSER_MIN_HEIGHT más bajos.',
-      'Grafana zeichnet das Panel in dieser Größe: Gib ihm die deiner Kachel, dann füllt es sie (die Vorschau des Editors sagt, wenn sie abweichen). Grafanas Renderer zeichnet mindestens 1000 × 500, außer er wird mit niedrigeren BROWSER_MIN_WIDTH und BROWSER_MIN_HEIGHT gestartet.',
-      'Grafana 按此尺寸绘制面板：填入格子的尺寸即可铺满（编辑器预览会提示尺寸不一致）。Grafana 的渲染器最小绘制 1000 × 500，除非启动时把 BROWSER_MIN_WIDTH 和 BROWSER_MIN_HEIGHT 设得更小。',
-      'Grafana 依此尺寸繪製面板：填入方格的尺寸即可填滿（編輯器預覽會提示尺寸不一致）。Grafana 的算繪器最小繪製 1000 × 500，除非啟動時將 BROWSER_MIN_WIDTH 與 BROWSER_MIN_HEIGHT 設得更小。',
+      "0: the tile's own, so the panel fills it sharp (Kiosko 0.2.21 or later; before it, 480). Another value: Grafana draws the panel that wide, and the picture is fitted into the tile.",
+      '0: el de la propia tesela, para que el panel la llene nítido (Kiosko 0.2.21 o posterior; antes, 480). Otro valor: Grafana dibuja el panel con ese ancho y la imagen se ajusta a la tesela.',
+      '0: die der Kachel selbst, damit das Panel sie scharf füllt (ab Kiosko 0.2.21; davor 480). Ein anderer Wert: Grafana zeichnet das Panel so breit, und das Bild wird in die Kachel eingepasst.',
+      '0：使用格子本身的宽度，让面板清晰地铺满（需要 Kiosko 0.2.21 或更高版本；更早版本为 480）。其他值：Grafana 按该宽度绘制面板，图片再缩放以适配格子。',
+      '0：使用方格本身的寬度，讓面板清晰地填滿（需要 Kiosko 0.2.21 或更新版本；更早版本為 480）。其他值：Grafana 依該寬度繪製面板，圖片再縮放以配合方格。',
     ),
   }),
-  height: t.integer({ default: 300, min: 100, max: 3000, unit: 'px', label: L('Height', 'Alto', 'Höhe', '高度', '高度') }),
+  height: t.integer({
+    default: 0,
+    min: 0,
+    max: 3000,
+    unit: 'px',
+    label: L('Height', 'Alto', 'Höhe', '高度', '高度'),
+    help: L("0: the tile's own (before Kiosko 0.2.21, 300).", '0: el de la propia tesela (antes de Kiosko 0.2.21, 300).', '0: die der Kachel selbst (vor Kiosko 0.2.21: 300).', '0：使用格子本身的高度（Kiosko 0.2.21 之前为 300）。', '0：使用方格本身的高度（Kiosko 0.2.21 之前為 300）。'),
+  }),
   historyMs: t.duration({
     default: 0,
     min: 0,
@@ -63,6 +73,37 @@ export interface PanelData {
   height?: number;
   error?: Failure;
   stale?: boolean;
+  /** What was asked of Grafana. */
+  asked?: Asked;
+  /** The renderer drew more than asked, its minimum (CSS pixels): it wants a lower BROWSER_MIN_WIDTH / BROWSER_MIN_HEIGHT. */
+  floor?: { width: number; height: number };
+}
+
+/** The size Grafana is asked to draw at: CSS pixels, and the device pixels per CSS pixel. */
+export interface Asked {
+  width: number;
+  height: number;
+  scale: number;
+  /** Whether it is the tile's own (from Kiosko), not a size given or the fallback. */
+  tile: boolean;
+}
+
+/** Without the tile's size (Kiosko before 0.2.21, or before the screen has laid it out). */
+export const FALLBACK = { width: 480, height: 300 };
+
+/**
+ * The size to ask for: a width or height given in the options wins; else
+ * the tile's, drawn at its zoom (so a zoomed tile gets bigger text, still
+ * sharp); else the fallback.
+ */
+export function askedSize(o: Pick<PanelOpts, 'width' | 'height'>, size: FetchSize | undefined): Asked {
+  const tile = !!size && (!o.width || !o.height);
+  return {
+    width: o.width || size?.width || FALLBACK.width,
+    height: o.height || size?.height || FALLBACK.height,
+    scale: tile ? clamp(Math.round(size!.zoom * 100) / 100, 0.25, 4) : 1,
+    tile,
+  };
 }
 
 const lastGood = new Map<string, PanelData>();
@@ -76,7 +117,7 @@ const localZone = () => {
   }
 };
 
-export async function fetchPanel(ctx: Pick<FetchContext<PanelOpts>, 'options' | 'sources' | 'canvas'> & { signal?: AbortSignal }, now = Date.now(), doFetch?: Fetch): Promise<PanelData> {
+export async function fetchPanel(ctx: Pick<FetchContext<PanelOpts>, 'options' | 'sources' | 'canvas' | 'size'> & { signal?: AbortSignal }, now = Date.now(), doFetch?: Fetch): Promise<PanelData> {
   const o = ctx.options;
   const src = ctx.sources[GRAFANA] as ServerData | undefined;
   if (!src) return { state: 'waiting', at: now };
@@ -87,12 +128,17 @@ export async function fetchPanel(ctx: Pick<FetchContext<PanelOpts>, 'options' | 
   const conn = connection(src.conn);
   if (!conn) return { state: 'waiting', at: now };
   const tz = localZone();
-  const ro: RenderOptions = { width: o.width, height: o.height, theme: o.theme, historyMs: o.historyMs, ...(tz ? { tz } : {}) };
+  const asked = askedSize(o, ctx.size);
+  const ro: RenderOptions = { width: asked.width, height: asked.height, scale: asked.scale, theme: o.theme, historyMs: o.historyMs, ...(tz ? { tz } : {}) };
   const key = JSON.stringify([src.conn, conn.base, ref, ro]);
   try {
     const png = await renderPanel(conn, ref, { ...ro, ...(ctx.signal ? { signal: ctx.signal } : {}), ...(doFetch ? { fetch: doFetch } : {}) });
     const img = await ctx.canvas.loadImage(png);
-    const out: PanelData = { state: 'ok', at: now, img, width: img.width, height: img.height };
+    const out: PanelData = { state: 'ok', at: now, img, width: img.width, height: img.height, asked };
+    // Bigger than asked: the renderer's minimum (a pixel or two of rounding is not).
+    if (img.width > Math.round(asked.width * asked.scale) + 2 || img.height > Math.round(asked.height * asked.scale) + 2) {
+      out.floor = { width: Math.round(img.width / asked.scale), height: Math.round(img.height / asked.scale) };
+    }
     lastGood.delete(key);
     lastGood.set(key, out);
     while (lastGood.size > 20) lastGood.delete(lastGood.keys().next().value!);
@@ -120,6 +166,14 @@ const BAD_LINK = L(
   'Dieser Link nennt kein Panel: kopiere ihn aus dem Menü des Panels → Teilen → Link',
   '该链接未指向任何面板：请从面板菜单 → 分享 → 链接复制',
   '該連結未指向任何面板：請從面板選單 → 分享 → 連結複製',
+);
+// In the editor's preview of a tile smaller than what the renderer draws: how to start it so the panel fits.
+const FLOOR_HINT = L(
+  "Grafana's renderer draws no smaller than {min}. Start it with:",
+  'El renderizador de Grafana no baja de {min}. Arráncalo con:',
+  'Grafanas Renderer zeichnet nicht kleiner als {min}. Starte ihn mit:',
+  'Grafana 渲染器最小绘制 {min}。启动时设置：',
+  'Grafana 算繪器最小繪製 {min}。啟動時設定：',
 );
 const SIZE_HINT = L('Grafana draws {a}; this tile is {b}', 'Grafana dibuja {a}; esta tesela mide {b}', 'Grafana zeichnet {a}; diese Kachel ist {b}', 'Grafana 绘制 {a}；此格子为 {b}', 'Grafana 繪製 {a}；此方格為 {b}');
 
@@ -179,8 +233,11 @@ function paint(g: Graphics, ctx: Ctx, d: PanelData): void {
   const img = d.img!;
   const k = Math.min(box.w / img.width, box.h / img.height);
   const w = Math.round(img.width * k), h = Math.round(img.height * k);
+  // In the editor, a picture drawn at the renderer's minimum steps back for how to fix it.
+  const floor = ctx.preview && !d.stale && d.floor && d.asked ? d.floor : undefined;
   g.save();
   if (d.stale) g.globalAlpha = 0.45;
+  else if (floor) g.globalAlpha = 0.2;
   g.imageSmoothingEnabled = true;
   g.drawImage(img, box.x + Math.round((box.w - w) / 2), box.y + Math.round((box.h - h) / 2), w, h);
   g.restore();
@@ -194,8 +251,10 @@ function paint(g: Graphics, ctx: Ctx, d: PanelData): void {
     const f = { size, family: theme.fonts.sans, color };
     kit.drawTracked(g, kit.truncate(g, text, box.w - size, f), box.x + size / 2, box.y + box.h - (lh - size) / 2 - size * 0.2, f);
   };
-  if (d.stale && d.error) line(`${problemText(ctx, d.error.problem)} · ${ctx.fmt.ago(d.at)}`, c.warn);
-  else if (ctx.preview && Math.abs(img.width / img.height - box.w / box.h) > 0.04 * (box.w / box.h)) {
+  if (floor) {
+    drawMessage(g, ctx, ctx.t(FLOOR_HINT).replace('{min}', `${floor.width} × ${floor.height}`), { detail: `BROWSER_MIN_WIDTH=${d.asked!.width} BROWSER_MIN_HEIGHT=${d.asked!.height}`, color: c.warn });
+  } else if (d.stale && d.error) line(`${problemText(ctx, d.error.problem)} · ${ctx.fmt.ago(d.at)}`, c.warn);
+  else if (ctx.preview && !d.asked?.tile && Math.abs(img.width / img.height - box.w / box.h) > 0.04 * (box.w / box.h)) {
     line(ctx.t(SIZE_HINT).replace('{a}', `${img.width} × ${img.height}`).replace('{b}', `${Math.round(box.w)} × ${Math.round(box.h)}`), c.inkDim);
   }
 }
@@ -217,6 +276,8 @@ export const panel = defineWidget({
   chrome: 'bare',
   sources: [GRAFANA],
   options: panelOptions,
+  // Grafana draws the panel at the tile's own size and zoom.
+  fetchSize: true,
   intervalMs: 5 * 60_000,
   timeoutMs: 90_000,
   fetch: (ctx) => fetchPanel(ctx),

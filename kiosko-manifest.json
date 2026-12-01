@@ -1549,8 +1549,8 @@
       "options": {
         "default": {
           "link": "",
-          "width": 480,
-          "height": 300,
+          "width": 0,
+          "height": 0,
           "historyMs": 0,
           "theme": "dark"
         },
@@ -1582,8 +1582,8 @@
           },
           "width": {
             "title": "Width",
-            "description": "Grafana draws the panel at this size: give it your tile's, and it fills it (the editor's preview says when they differ). Grafana's renderer draws at least 1000 × 500 unless it is started with BROWSER_MIN_WIDTH and BROWSER_MIN_HEIGHT lower.",
-            "default": 480,
+            "description": "0: the tile's own, so the panel fills it sharp (Kiosko 0.2.21 or later; before it, 480). Another value: Grafana draws the panel that wide, and the picture is fitted into the tile.",
+            "default": 0,
             "x-ui": {
               "label": {
                 "en": "Width",
@@ -1593,21 +1593,22 @@
                 "zh-Hant": "寬度"
               },
               "help": {
-                "en": "Grafana draws the panel at this size: give it your tile's, and it fills it (the editor's preview says when they differ). Grafana's renderer draws at least 1000 × 500 unless it is started with BROWSER_MIN_WIDTH and BROWSER_MIN_HEIGHT lower.",
-                "es": "Grafana dibuja el panel a este tamaño: dale el de tu tesela y la llena (la vista previa del editor avisa si no coinciden). El renderizador de Grafana dibuja como mínimo 1000 × 500 salvo que se arranque con BROWSER_MIN_WIDTH y BROWSER_MIN_HEIGHT más bajos.",
-                "de": "Grafana zeichnet das Panel in dieser Größe: Gib ihm die deiner Kachel, dann füllt es sie (die Vorschau des Editors sagt, wenn sie abweichen). Grafanas Renderer zeichnet mindestens 1000 × 500, außer er wird mit niedrigeren BROWSER_MIN_WIDTH und BROWSER_MIN_HEIGHT gestartet.",
-                "zh-Hans": "Grafana 按此尺寸绘制面板：填入格子的尺寸即可铺满（编辑器预览会提示尺寸不一致）。Grafana 的渲染器最小绘制 1000 × 500，除非启动时把 BROWSER_MIN_WIDTH 和 BROWSER_MIN_HEIGHT 设得更小。",
-                "zh-Hant": "Grafana 依此尺寸繪製面板：填入方格的尺寸即可填滿（編輯器預覽會提示尺寸不一致）。Grafana 的算繪器最小繪製 1000 × 500，除非啟動時將 BROWSER_MIN_WIDTH 與 BROWSER_MIN_HEIGHT 設得更小。"
+                "en": "0: the tile's own, so the panel fills it sharp (Kiosko 0.2.21 or later; before it, 480). Another value: Grafana draws the panel that wide, and the picture is fitted into the tile.",
+                "es": "0: el de la propia tesela, para que el panel la llene nítido (Kiosko 0.2.21 o posterior; antes, 480). Otro valor: Grafana dibuja el panel con ese ancho y la imagen se ajusta a la tesela.",
+                "de": "0: die der Kachel selbst, damit das Panel sie scharf füllt (ab Kiosko 0.2.21; davor 480). Ein anderer Wert: Grafana zeichnet das Panel so breit, und das Bild wird in die Kachel eingepasst.",
+                "zh-Hans": "0：使用格子本身的宽度，让面板清晰地铺满（需要 Kiosko 0.2.21 或更高版本；更早版本为 480）。其他值：Grafana 按该宽度绘制面板，图片再缩放以适配格子。",
+                "zh-Hant": "0：使用方格本身的寬度，讓面板清晰地填滿（需要 Kiosko 0.2.21 或更新版本；更早版本為 480）。其他值：Grafana 依該寬度繪製面板，圖片再縮放以配合方格。"
               },
               "unit": "px"
             },
             "type": "integer",
-            "minimum": 100,
+            "minimum": 0,
             "maximum": 3000
           },
           "height": {
             "title": "Height",
-            "default": 300,
+            "description": "0: the tile's own (before Kiosko 0.2.21, 300).",
+            "default": 0,
             "x-ui": {
               "label": {
                 "en": "Height",
@@ -1616,10 +1617,17 @@
                 "zh-Hans": "高度",
                 "zh-Hant": "高度"
               },
+              "help": {
+                "en": "0: the tile's own (before Kiosko 0.2.21, 300).",
+                "es": "0: el de la propia tesela (antes de Kiosko 0.2.21, 300).",
+                "de": "0: die der Kachel selbst (vor Kiosko 0.2.21: 300).",
+                "zh-Hans": "0：使用格子本身的高度（Kiosko 0.2.21 之前为 300）。",
+                "zh-Hant": "0：使用方格本身的高度（Kiosko 0.2.21 之前為 300）。"
+              },
               "unit": "px"
             },
             "type": "integer",
-            "minimum": 100,
+            "minimum": 0,
             "maximum": 3000
           },
           "historyMs": {
