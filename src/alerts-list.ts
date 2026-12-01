@@ -59,6 +59,33 @@ function drawBar(g: Graphics, ctx: Ctx, a: AmAlert, b: Box): void {
   }
 }
 
+/**
+ * `text` cut to fit `max` so it still reads apart from `others` (texts it
+ * looks like): from a little before where it starts to differ to its end,
+ * and as much of its start as fits ("checkout-api…down-1:8080").
+ */
+export function apart(g: Graphics, ctx: Pick<Ctx, 'kit'>, text: string, others: readonly string[], max: number, f: { size: number; family: string }): string {
+  const { kit } = ctx;
+  if (kit.measureTracked(g, text, f) <= max) return text;
+  const chars = [...text];
+  let at = chars.length;
+  for (const o of others) {
+    const oc = [...o];
+    let i = 0;
+    while (i < chars.length && chars[i] === oc[i]) i++;
+    at = Math.min(at, i);
+  }
+  // A few characters before the difference, back to where that word starts ("down-1", not "1").
+  let from = Math.max(0, at - 5);
+  for (let k = 0; from > 0 && k < 6 && !/[\s\-._/:]/.test(chars[from - 1]!); k++) from--;
+  if (from === 0 || at >= chars.length) return kit.truncate(g, text, max, f);
+  const tail = chars.slice(from).join('').trimStart();
+  if (kit.measureTracked(g, `…${tail}`, f) > max) return kit.truncate(g, `…${tail}`, max, f);
+  let head = 0;
+  while (head < from && kit.measureTracked(g, `${chars.slice(0, head + 1).join('').trimEnd()}…${tail}`, f) <= max) head++;
+  return `${chars.slice(0, head).join('').trimEnd()}…${tail}`;
+}
+
 function paint(g: Graphics, ctx: Ctx, d: AlertsData, list: AmAlert[]): void {
   const { kit, theme, now } = ctx;
   const o = ctx.options as AlertsOpts;
@@ -83,11 +110,13 @@ function paint(g: Graphics, ctx: Ctx, d: AlertsData, list: AmAlert[]): void {
   const ts = Math.min(plan.textSize, Math.max(MIN_PX, Math.round(box.w / 12)));
   const ds = Math.max(MIN_PX, Math.min(plan.detailSize ?? ts, Math.round(ts * 0.8)));
   const bar = Math.max(3, Math.round(ts * 0.22));
-  plan.rows.forEach((row, i) => {
+  const detailed = plan.layout === 'detailed';
+  const lh1 = lineHeight(ctx, ts);
+  const lh2 = lineHeight(ctx, ds);
+  // First what each row says, then the drawing: rows that would read the same are told apart.
+  const rows = plan.rows.map((row, i) => {
     const a = list[i]!;
-    const detailed = plan.layout === 'detailed';
     const pad = Math.round(plan.rowH * 0.14);
-    drawBar(g, ctx, a, { x: row.x, y: row.y + pad, w: bar, h: plan.rowH - pad * 2 });
     const x = row.x + bar + Math.round(ts * 0.55);
     const w = row.x + row.w - x;
     // How long it has been firing, as short as it can be said: "18 min", "3 h".
@@ -95,28 +124,53 @@ function paint(g: Graphics, ctx: Ctx, d: AlertsData, list: AmAlert[]): void {
     const af = { size: detailed ? ds : Math.max(MIN_PX, Math.round(ts * 0.85)), family: theme.fonts.sans, color: c.inkDim };
     const aw = kit.measureTracked(g, age, af);
     const tf = { size: ts, family: theme.fonts.sansBold, color: a.muted ? c.inkDim : c.ink };
+    const sf = { size: ds, family: theme.fonts.sans, color: c.inkDim };
     if (!detailed) {
-      const base = row.y + plan.rowH / 2 + ts * 0.36;
       // In a narrow tile the title matters more than its age.
       const withAge = w - aw - ts * 0.6 >= w * 0.55;
-      if (withAge) kit.drawTracked(g, age, row.x + row.w, base, { ...af, align: 'right' });
-      kit.drawTracked(g, kit.truncate(g, titleOf(a), Math.max(1, withAge ? w - aw - ts * 0.6 : w), tf), x, base, tf);
-      return;
+      const tw = Math.max(1, withAge ? w - aw - ts * 0.6 : w);
+      return { row, a, pad, x, age, af, withAge, tf, sf, tw, title: [kit.truncate(g, titleOf(a), tw, tf)], sw: 0, sub: '', full: titleOf(a) };
     }
-    const lh1 = lineHeight(ctx, ts);
-    const lh2 = lineHeight(ctx, ds);
     // A tall row in a narrow tile gives the title more lines.
     const title = kit.wrapLines(g, titleOf(a), Math.max(1, w), Math.max(1, Math.min(3, Math.floor((plan.rowH - pad * 2 - lh2) / lh1))), tf);
-    const top = row.y + Math.max(0, (plan.rowH - title.length * lh1 - lh2) / 2);
-    title.forEach((l, j) => kit.drawTracked(g, l, x, top + j * lh1 + ts * 0.95, tf));
     // What it is about first: rows of one alert name differ in it.
     const sub = [a.muted ? ctx.t(MUTED[a.muted]) : undefined, a.target, a.summary ? a.name : undefined].filter(Boolean).join(' · ');
-    const b2 = top + title.length * lh1 + ds * 0.95;
-    const sf = { size: ds, family: theme.fonts.sans, color: c.inkDim };
     const withAge = !sub || w - aw - ds * 0.8 >= w * 0.45;
-    if (withAge) kit.drawTracked(g, age, row.x + row.w, b2, { ...af, align: 'right' });
-    if (sub) kit.drawTracked(g, kit.truncate(g, sub, Math.max(1, withAge ? w - aw - ds * 0.8 : w), sf), x, b2, sf);
+    const sw = Math.max(1, withAge ? w - aw - ds * 0.8 : w);
+    return { row, a, pad, x, age, af, withAge, tf, sf, tw: Math.max(1, w), title, sw, sub: sub ? kit.truncate(g, sub, sw, sf) : '', full: `${titleOf(a)}\n${sub}` };
   });
+  // Alerts whose names differ only at the end ("…-1:8080", "…-2:8080") look the same cut at the end: cut those where they differ.
+  const groups = new Map<string, typeof rows>();
+  for (const r of rows) {
+    const key = `${r.title.join('\n')}\n${r.sub}`;
+    const group = groups.get(key);
+    if (group) group.push(r);
+    else groups.set(key, [r]);
+  }
+  for (const group of groups.values()) {
+    if (new Set(group.map((r) => r.full)).size < 2) continue;
+    for (const r of group) {
+      // In two lines, the target (what it is about) says it best; in one, the title.
+      const target = detailed ? r.a.target : undefined;
+      if (target) r.sub = apart(g, ctx, target, group.map((o) => o.a.target ?? '').filter((x) => x !== target), r.sw, r.sf);
+      else r.title = [apart(g, ctx, titleOf(r.a), group.map((o) => titleOf(o.a)).filter((x) => x !== titleOf(r.a)), r.tw, r.tf)];
+    }
+  }
+  for (const r of rows) {
+    const { row, a, pad, x, age, af, withAge, tf, sf } = r;
+    drawBar(g, ctx, a, { x: row.x, y: row.y + pad, w: bar, h: plan.rowH - pad * 2 });
+    if (!detailed) {
+      const base = row.y + plan.rowH / 2 + ts * 0.36;
+      if (withAge) kit.drawTracked(g, age, row.x + row.w, base, { ...af, align: 'right' });
+      kit.drawTracked(g, r.title[0]!, x, base, tf);
+      continue;
+    }
+    const top = row.y + Math.max(0, (plan.rowH - r.title.length * lh1 - lh2) / 2);
+    r.title.forEach((l, j) => kit.drawTracked(g, l, x, top + j * lh1 + ts * 0.95, tf));
+    const b2 = top + r.title.length * lh1 + ds * 0.95;
+    if (withAge) kit.drawTracked(g, age, row.x + row.w, b2, { ...af, align: 'right' });
+    if (r.sub) kit.drawTracked(g, r.sub, x, b2, sf);
+  }
   drawMore(g, ctx, plan, { indent: bar + Math.round(ts * 0.55) });
 }
 
