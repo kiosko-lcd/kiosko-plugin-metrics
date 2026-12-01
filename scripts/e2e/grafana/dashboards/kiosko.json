@@ -1,0 +1,21 @@
+{
+  "uid": "kiosko-e2e",
+  "title": "Kiosko e2e",
+  "schemaVersion": 39,
+  "time": { "from": "now-1h", "to": "now" },
+  "templating": { "list": [ { "name": "job", "type": "custom", "query": "prometheus,alertmanager", "current": { "text": "prometheus", "value": "prometheus" } } ] },
+  "panels": [
+    {
+      "id": 2, "type": "timeseries", "title": "HTTP requests per second",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "e2e-prom" },
+      "targets": [ { "refId": "A", "expr": "sum by (handler) (rate(prometheus_http_requests_total{job=\"$job\"}[1m]))", "legendFormat": "{{handler}}" } ]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Targets up",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "e2e-prom" },
+      "targets": [ { "refId": "A", "expr": "sum(up)" } ]
+    }
+  ]
+}

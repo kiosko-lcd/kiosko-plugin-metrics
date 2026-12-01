@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"metrics-e2e-prom:9090","job":"prometheus"},"value":[1796123660.13,"1"]},{"metric":{"__name__":"up","instance":"localhost:8428","job":"victoriametrics"},"value":[1796123660.13,"1"]}]},"stats":{"seriesFetched": "2","executionTimeMsec":4}}

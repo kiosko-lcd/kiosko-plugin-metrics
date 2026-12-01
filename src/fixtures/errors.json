@@ -1,0 +1,37 @@
+{
+ "prometheus-query-parse-error": {
+  "status": 400,
+  "contentType": "application/json",
+  "body": "{\"status\":\"error\",\"errorType\":\"bad_data\",\"error\":\"invalid parameter \\\"query\\\": 1:16: parse error: unclosed left parenthesis\"}"
+ },
+ "victoriametrics-query-parse-error": {
+  "status": 400,
+  "contentType": "application/json",
+  "body": "{\"status\":\"error\",\"errorType\":\"400\",\"error\":\"error when executing query=\\\"sum(rate(up[5m]\\\" for (time=1796123630278, step=300000): argList: unexpected token \\\"\\\"; want \\\",\\\", \\\")\\\"; unparsed data: \\\"\\\"\"}"
+ },
+ "prometheus-query-exec-error": {
+  "status": 422,
+  "contentType": "application/json",
+  "body": "{\"status\":\"error\",\"errorType\":\"execution\",\"error\":\"found duplicate series for the match group {} on the right hand-side of the operation: [{__name__=\\\"up\\\", instance=\\\"metrics-e2e-am:9093\\\", job=\\\"alertmanager\\\"}, {__name__=\\\"up\\\", instance=\\\"metrics-e2e-down-2:8080\\\", job=\\\"checkout-api\\\"}];many-to-many matching not allowed: matching labels must be unique on one side\"}"
+ },
+ "alertmanager-unauthorized": {
+  "status": 401,
+  "contentType": "text/plain; charset=utf-8",
+  "body": "Unauthorized\n"
+ },
+ "alertmanager-bad-matcher": {
+  "status": 400,
+  "contentType": "application/json",
+  "body": "\"bad matcher format: foo bar\"\n"
+ },
+ "grafana-search-bad-token": {
+  "status": 401,
+  "contentType": "application/json; charset=UTF-8",
+  "body": "{\"extra\":null,\"message\":\"Invalid API key\",\"messageId\":\"api-key.invalid\",\"statusCode\":401,\"traceID\":\"\"}\n"
+ },
+ "grafana-render-no-token": {
+  "status": 302,
+  "contentType": "text/html; charset=utf-8",
+  "body": "<a href=\"/login?redirectTo=%2Frender%2Fd-solo%2Fkiosko-e2e%2Fkiosko-e2e%3ForgId%3D1%26panelId%3D2%26width%3D320%26height%3D200\">Found</a>.\n\n"
+ }
+}

@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"case":"nan"},"value":[1796123660.292,"NaN"]},{"metric":{"case":"inf"},"value":[1796123660.292,"+Inf"]},{"metric":{"case":"-inf"},"value":[1796123660.292,"-Inf"]}]}}

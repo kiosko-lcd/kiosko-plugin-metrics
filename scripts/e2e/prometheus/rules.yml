@@ -1,0 +1,25 @@
+groups:
+  - name: kiosko-e2e
+    interval: 5s
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        labels: { severity: critical, team: shop }
+        annotations:
+          summary: '{{ $labels.job }} is down on {{ $labels.instance }}'
+          description: 'Prometheus cannot scrape {{ $labels.instance }}.'
+      - alert: SlowScrapes
+        expr: scrape_duration_seconds{job="prometheus"} > 0
+        labels: { severity: warning }
+        annotations:
+          summary: 'Scrapes of {{ $labels.job }} take {{ $value | humanizeDuration }}'
+      - alert: Watchdog
+        expr: vector(1)
+        labels: { severity: none }
+        annotations:
+          summary: 'The alerting pipeline works'
+      - alert: SilencedNoise
+        expr: vector(1)
+        labels: { severity: warning, noise: 'yes' }
+        annotations:
+          summary: 'Something nobody wants to see'
