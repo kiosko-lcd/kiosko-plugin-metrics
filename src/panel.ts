@@ -55,9 +55,20 @@ export const panelOptions = t.object({
     label: L('The last', 'Las últimas', 'Die letzten', '时间范围：最近', '時間範圍：最近'),
     help: L('0: the link\'s own time range (or the dashboard\'s).', '0: el rango de tiempo del enlace (o el del dashboard).', '0: der Zeitraum des Links (oder des Dashboards).', '0：使用链接自带的时间范围（或仪表板的）。', '0：使用連結本身的時間範圍（或儀表板的）。'),
   }),
-  theme: t.enum(['dark', 'light'] as const, {
+  theme: t.enum(['kiosko', 'dark', 'light'] as const, {
     label: L("Grafana's theme", 'Tema de Grafana', 'Grafana-Design', 'Grafana 主题', 'Grafana 主題'),
-    labels: { dark: L('Dark', 'Oscuro', 'Dunkel', '深色', '深色'), light: L('Light', 'Claro', 'Hell', '浅色', '淺色') },
+    labels: {
+      kiosko: L("As Kiosko's", 'Como el de Kiosko', 'Wie Kiosko', '跟随 Kiosko', '跟隨 Kiosko'),
+      dark: L('Dark', 'Oscuro', 'Dunkel', '深色', '深色'),
+      light: L('Light', 'Claro', 'Hell', '浅色', '淺色'),
+    },
+    help: L(
+      "As Kiosko's: Grafana's light or dark theme, as the screen's theme is now, and it follows a switch, by the time of day too (Kiosko 0.2.21 or later; before it, dark).",
+      'Como el de Kiosko: el tema claro u oscuro de Grafana según sea ahora el tema de la pantalla, y lo sigue cuando cambia, también por la hora (Kiosko 0.2.21 o posterior; antes, oscuro).',
+      'Wie Kiosko: Grafanas helles oder dunkles Design, je nachdem, wie das Design des Bildschirms gerade ist, und es folgt jedem Wechsel, auch nach Tageszeit (ab Kiosko 0.2.21; davor dunkel).',
+      '跟随 Kiosko：按屏幕当前主题使用 Grafana 的浅色或深色主题，主题切换（包括按时间切换）时随之改变（需要 Kiosko 0.2.21 或更高版本；更早版本为深色）。',
+      '跟隨 Kiosko：依螢幕目前的主題使用 Grafana 的淺色或深色主題，主題切換（包括依時間切換）時隨之改變（需要 Kiosko 0.2.21 或更新版本；更早版本為深色）。',
+    ),
   }),
 });
 
@@ -95,6 +106,21 @@ export interface Asked {
   /** Drawn bigger than the tile, at the renderer's minimum in the tile's shape, and shrunk here to fit it. */
   shrunk?: boolean;
 }
+
+/**
+ * Grafana's theme to ask for: the one chosen, or, as Kiosko's, light when
+ * the screen's theme is light (Kiosko says so with the tile's size, 0.2.21
+ * and later) and dark otherwise.
+ */
+export const grafanaTheme = (choice: PanelOpts['theme'], size: Pick<FetchSize, 'dark'> | undefined): 'dark' | 'light' =>
+  choice === 'kiosko' ? (size?.dark === false ? 'light' : 'dark') : choice;
+
+/** Whether a colour is dark. The SDK's `isDarkTheme` says the same from Kiosko 0.2.21; this works with older ones too. */
+const darkColour = (c: string): boolean => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(c.trim());
+  const n = m ? parseInt(m[1]!, 16) : 0;
+  return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 128;
+};
 
 /** Without the tile's size (Kiosko before 0.2.21, or before the screen has laid it out). */
 export const FALLBACK = { width: 480, height: 300 };
@@ -153,7 +179,7 @@ export async function fetchPanel(ctx: Pick<FetchContext<PanelOpts>, 'options' | 
   const known = floors.get(conn.base);
   let asked = askedSize(o, ctx.size, known && now - known.at < FLOOR_TTL_MS ? known : undefined);
   const render = async (a: Asked) => {
-    const ro: RenderOptions = { width: a.width, height: a.height, scale: a.scale, theme: o.theme, historyMs: o.historyMs, ...(tz ? { tz } : {}) };
+    const ro: RenderOptions = { width: a.width, height: a.height, scale: a.scale, theme: grafanaTheme(o.theme, ctx.size), historyMs: o.historyMs, ...(tz ? { tz } : {}) };
     return ctx.canvas.loadImage(await renderPanel(conn, ref, { ...ro, ...(ctx.signal ? { signal: ctx.signal } : {}), ...(doFetch ? { fetch: doFetch } : {}) }));
   };
   try {
@@ -217,24 +243,31 @@ const SHRUNK_HINT = L(
 );
 const SIZE_HINT = L('Grafana draws {a}; this tile is {b}', 'Grafana dibuja {a}; esta tesela mide {b}', 'Grafana zeichnet {a}; diese Kachel ist {b}', 'Grafana 绘制 {a}；此格子为 {b}', 'Grafana 繪製 {a}；此方格為 {b}');
 
-/** A panel in Grafana's own dark look, for the gallery: invented requests per second of two services. */
+/** Grafana's own looks, for the gallery's picture. */
+const GRAFANA_LOOKS = {
+  dark: { bg: '#181b1f', edge: '#2c3235', title: '#ccccdc', axis: '#8e8e8e', grid: '#25282c' },
+  light: { bg: '#ffffff', edge: '#d8d9da', title: '#24292e', axis: '#6e6e6e', grid: '#ebebec' },
+};
+
+/** A panel in Grafana's own look, light or dark as it would be asked for, for the gallery: invented requests per second of two services. */
 function paintDemo(g: Graphics, ctx: Ctx): void {
   const { box, kit, theme } = ctx;
-  g.fillStyle = '#181b1f';
+  const look = GRAFANA_LOOKS[grafanaTheme((ctx.options as PanelOpts).theme ?? 'kiosko', { dark: darkColour(theme.colors.bg) })];
+  g.fillStyle = look.bg;
   g.fillRect(box.x, box.y, box.w, box.h);
-  g.strokeStyle = '#2c3235';
+  g.strokeStyle = look.edge;
   g.lineWidth = 1;
   g.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
   const size = clamp(Math.round(box.h / 14), MIN_PX, 18);
   const pad = Math.round(size * 0.8);
-  kit.drawTracked(g, kit.truncate(g, 'API requests / s', box.w - pad * 2, { size, family: theme.fonts.sansBold }), box.x + pad, box.y + pad + size * 0.8, { size, family: theme.fonts.sansBold, color: '#ccccdc' });
+  kit.drawTracked(g, kit.truncate(g, 'API requests / s', box.w - pad * 2, { size, family: theme.fonts.sansBold }), box.x + pad, box.y + pad + size * 0.8, { size, family: theme.fonts.sansBold, color: look.title });
   const legend = lineHeight(ctx, size * 0.85);
   const plot = { x: box.x + pad + size * 2.2, y: box.y + pad * 2 + size, w: box.w - pad * 2 - size * 2.2, h: box.h - pad * 3 - size - legend - size };
   if (plot.h < 20 || plot.w < 40) return;
-  const af = { size: Math.max(MIN_PX, Math.round(size * 0.75)), family: theme.fonts.sans, color: '#8e8e8e' };
+  const af = { size: Math.max(MIN_PX, Math.round(size * 0.75)), family: theme.fonts.sans, color: look.axis };
   for (let i = 0; i <= 3; i++) {
     const y = Math.round(plot.y + (plot.h * i) / 3) + 0.5;
-    g.strokeStyle = '#25282c';
+    g.strokeStyle = look.grid;
     g.beginPath();
     g.moveTo(plot.x, y);
     g.lineTo(plot.x + plot.w, y);

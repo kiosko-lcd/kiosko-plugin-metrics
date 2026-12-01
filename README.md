@@ -119,7 +119,7 @@ Uses: `metrics/grafana`.
 | `width` | number | `0` | Width. 0: the tile's own, so the panel fills it sharp (Kiosko 0.2.21 or later; before it, 480). Another value: Grafana draws the panel that wide, and the picture is fitted into the tile. |
 | `height` | number | `0` | Height. 0: the tile's own (before Kiosko 0.2.21, 300). |
 | `historyMs` | duration (ms) | `0` | The last. 0: the link's own time range (or the dashboard's). |
-| `theme` | `dark` \| `light` | `"dark"` | Grafana's theme |
+| `theme` | `kiosko` \| `dark` \| `light` | `"kiosko"` | Grafana's theme. As Kiosko's: Grafana's light or dark theme, as the screen's theme is now, and it follows a switch, by the time of day too (Kiosko 0.2.21 or later; before it, dark). |
 
 ## Data sources
 
@@ -245,6 +245,11 @@ minutes, hidden, so it doesn't light the panel up again when it comes back.
   then fitted into the tile); before Kiosko 0.2.21 the widget asks for
   480 × 300. Grafana's *Powered by* badge is left out (`hideLogo`), since
   it covers the title of a small panel.
+- Grafana draws it in its **light or dark theme as the screen's theme is**
+  (Kiosko 0.2.21 tells the widget, from the theme's background): a light
+  Kiosko theme such as *paper*, or a light one by the time of day, gets a
+  light panel, asked again when the theme switches. *Grafana's theme* can
+  force one.
 - The renderer service draws **nothing smaller than 1000 × 500** unless it
   is started with lower `BROWSER_MIN_WIDTH` and `BROWSER_MIN_HEIGHT`. A
   smaller tile still gets the whole panel, filling it: the widget learns
