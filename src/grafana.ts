@@ -58,8 +58,11 @@ export function parsePanelLink(link: string): PanelRef | undefined {
 }
 
 export interface RenderSize {
+  /** In CSS pixels: the panel's layout. */
   width: number;
   height: number;
+  /** Device pixels per CSS pixel: the picture is `width * scale` × `height * scale`, the text that much bigger. 1 if missing. */
+  scale?: number;
 }
 
 export interface RenderOptions extends RenderSize {
@@ -83,7 +86,10 @@ export function renderPath(ref: PanelRef, o: RenderOptions): string {
   q.set('panelId', ref.panelId);
   q.set('width', String(Math.round(o.width)));
   q.set('height', String(Math.round(o.height)));
+  if (o.scale !== undefined && o.scale !== 1) q.set('scale', String(Math.round(o.scale * 100) / 100));
   q.set('theme', o.theme);
+  // Without Grafana's «Powered by» badge, which covers the title of a small panel.
+  q.set('hideLogo', 'true');
   if (o.historyMs > 0) {
     q.set('from', relative(o.historyMs));
     q.set('to', 'now');

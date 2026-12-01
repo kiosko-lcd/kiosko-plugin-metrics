@@ -123,3 +123,26 @@ test('Grafana panel: the picture fitted whole; the preview says when the tile ha
   assert.match(renderWidget(panel, { now: NOW, data: { state: 'badlink', at: NOW } }).texts.join(' '), /names no panel/);
   assert.match(renderWidget(panel, { now: NOW, data: { state: 'error', at: NOW, error: { problem: 'auth', detail: 'g asked to log in' } } }).texts.join(' '), /refused the credentials/);
 });
+
+test('Alerts: two that differ only at the end of their names are cut in the middle, so they read apart', () => {
+  const down = (n: number) => ({
+    id: `fp${n}`,
+    name: 'TargetDown',
+    level: 'critical' as const,
+    severity: 'critical',
+    summary: `checkout-api is down on metrics-e2e-down-${n}:8080`,
+    target: `metrics-e2e-down-${n}:8080`,
+    startsAt: NOW - 36 * 60_000,
+    labels: { alertname: 'TargetDown', instance: `metrics-e2e-down-${n}:8080` },
+  });
+  const data: AlertsData = { ...demoAlerts(NOW), alerts: [down(1), down(2)], total: 2 };
+  for (const layout of ['detailed', 'one-line']) {
+    for (const w of [300, 200]) {
+      const r = renderWidget(alertsList, { now: NOW, size: { w, h: 160 }, options: { alerts: [], rows: 0, layout }, sources: { [ALERTMANAGER]: data } });
+      // Each row's words, without its age: the two rows must not read the same.
+      const words = r.texts.filter((t) => !/^\d+ (min|h)$/.test(t));
+      const half = words.length / 2;
+      assert.notEqual(words.slice(0, half).join(' · '), words.slice(half).join(' · '), `${layout} ${w}: ${r.texts.join(' | ')}`);
+    }
+  }
+});

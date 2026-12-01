@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { parsePanelLink, relative, renderPanel, renderPath, type RenderOptions } from './grafana.ts';
 import { ApiError, keep, type Conn } from './http.ts';
-import { fetchPanel } from './panel.ts';
+import { askedSize, FALLBACK, fetchPanel } from './panel.ts';
 import { GRAFANA } from './sources.ts';
 import { answer, failed, fakeFetch, fixtureBytes } from './test-helpers.ts';
 
@@ -33,8 +33,10 @@ test('the render API: the panel at the size given, its variables, the time range
   const ref = parsePanelLink('https://other.example.com/d/abc/api?orgId=1&from=now-6h&to=now&var-env=prod&var-env=stage&viewPanel=2')!;
   const p = new URL(renderPath(ref, ro), 'http://x');
   assert.equal(p.pathname, '/render/d-solo/abc/api');
-  assert.deepEqual(Object.fromEntries([...p.searchParams].filter(([k]) => !k.startsWith('var-'))), { orgId: '1', panelId: '2', width: '320', height: '200', theme: 'dark', from: 'now-6h', to: 'now', tz: 'Europe/Madrid' });
+  assert.deepEqual(Object.fromEntries([...p.searchParams].filter(([k]) => !k.startsWith('var-'))), { orgId: '1', panelId: '2', width: '320', height: '200', theme: 'dark', hideLogo: 'true', from: 'now-6h', to: 'now', tz: 'Europe/Madrid' });
   assert.deepEqual(p.searchParams.getAll('var-env'), ['prod', 'stage']);
+  // A zoomed tile: the same layout, its picture that many times bigger.
+  assert.equal(new URL(renderPath(ref, { ...ro, scale: 1.5 }), 'http://x').searchParams.get('scale'), '1.5');
   const last = new URL(renderPath(ref, { ...ro, historyMs: 3 * 3_600_000 }), 'http://x').searchParams;
   assert.deepEqual([last.get('from'), last.get('to')], ['now-3h', 'now']);
   assert.equal(relative(90 * 60_000), 'now-90m');
@@ -82,4 +84,33 @@ test("the widget's fetch: the picture decoded at the size Grafana drew it; the l
   const denied = fakeFetch(() => failed('grafana-render-no-token', { location: '/login' }));
   const no = await fetchPanel({ options, sources, canvas }, 3, denied.fetch);
   assert.deepEqual([no.state, no.stale, no.img, no.error?.problem], ['error', undefined, undefined, 'auth']);
+});
+
+test("the size asked of Grafana: a size given wins, else the tile's at its zoom, else the fallback", () => {
+  const tile = { width: 470, height: 220, zoom: 1.5 };
+  assert.deepEqual(askedSize({ width: 0, height: 0 }, tile), { width: 470, height: 220, scale: 1.5, tile: true });
+  assert.deepEqual(askedSize({ width: 800, height: 0 }, tile), { width: 800, height: 220, scale: 1.5, tile: true });
+  assert.deepEqual(askedSize({ width: 800, height: 400 }, tile), { width: 800, height: 400, scale: 1, tile: false });
+  assert.deepEqual(askedSize({ width: 0, height: 0 }, undefined), { ...FALLBACK, scale: 1, tile: false });
+  assert.equal(askedSize({ width: 0, height: 0 }, { ...tile, zoom: 9 }).scale, 4, "the renderer's largest scale");
+});
+
+test("the widget's fetch at the tile's size: asked at it, and a picture bigger than asked is the renderer's minimum", async () => {
+  const handle = keep('grafana', undefined, conn);
+  const sources = { [GRAFANA]: { conn: handle, configured: true } };
+  const canvas = { createCanvas, loadImage } as never;
+  const options = { link: 'abc/2', width: 0, height: 0, historyMs: 0, theme: 'dark' as const };
+  // The fixture is 320 × 200: what a tile of 160 × 100 at zoom 2 asks for.
+  const { fetch, asked } = fakeFetch(() => answer(fixtureBytes('grafana-render-320x200.png'), 200, 'image/png'));
+  const fits = await fetchPanel({ options, sources, canvas, size: { width: 160, height: 100, zoom: 2 } }, 1, fetch);
+  const q = asked[0]!.url.searchParams;
+  assert.deepEqual([q.get('width'), q.get('height'), q.get('scale'), q.get('hideLogo')], ['160', '100', '2', 'true']);
+  assert.deepEqual(fits.asked, { width: 160, height: 100, scale: 2, tile: true });
+  assert.equal(fits.floor, undefined);
+  // A tile of 120 × 80 gets 320 × 200 back: the renderer's minimum, said in CSS pixels.
+  const small = await fetchPanel({ options, sources, canvas, size: { width: 120, height: 80, zoom: 1 } }, 1, fetch);
+  assert.deepEqual(small.floor, { width: 320, height: 200 });
+  // Kiosko before 0.2.21 says no size: the fallback.
+  await fetchPanel({ options, sources, canvas }, 1, fetch);
+  assert.deepEqual([asked[2]!.url.searchParams.get('width'), asked[2]!.url.searchParams.get('height'), asked[2]!.url.searchParams.get('scale')], [String(FALLBACK.width), String(FALLBACK.height), null]);
 });
