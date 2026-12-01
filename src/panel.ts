@@ -75,8 +75,14 @@ export interface PanelData {
   stale?: boolean;
   /** What was asked of Grafana. */
   asked?: Asked;
-  /** The renderer drew more than asked, its minimum (CSS pixels): it wants a lower BROWSER_MIN_WIDTH / BROWSER_MIN_HEIGHT. */
-  floor?: { width: number; height: number };
+  /** The renderer's minimum (CSS pixels), when it drew more than the tile asked: a lower BROWSER_MIN_WIDTH / BROWSER_MIN_HEIGHT gives bigger text. */
+  floor?: Floor;
+}
+
+/** The smallest a Grafana's image renderer draws (CSS pixels). */
+export interface Floor {
+  width: number;
+  height: number;
 }
 
 /** The size Grafana is asked to draw at: CSS pixels, and the device pixels per CSS pixel. */
@@ -86,6 +92,8 @@ export interface Asked {
   scale: number;
   /** Whether it is the tile's own (from Kiosko), not a size given or the fallback. */
   tile: boolean;
+  /** Drawn bigger than the tile, at the renderer's minimum in the tile's shape, and shrunk here to fit it. */
+  shrunk?: boolean;
 }
 
 /** Without the tile's size (Kiosko before 0.2.21, or before the screen has laid it out). */
@@ -94,17 +102,29 @@ export const FALLBACK = { width: 480, height: 300 };
 /**
  * The size to ask for: a width or height given in the options wins; else
  * the tile's, drawn at its zoom (so a zoomed tile gets bigger text, still
- * sharp); else the fallback.
+ * sharp); else the fallback. A tile smaller than the renderer's known
+ * `floor` asks for the floor in the tile's shape instead (the least that
+ * covers it), shrunk here: it fills the tile, sharp, though with smaller
+ * text than a lower minimum would give.
  */
-export function askedSize(o: Pick<PanelOpts, 'width' | 'height'>, size: FetchSize | undefined): Asked {
+export function askedSize(o: Pick<PanelOpts, 'width' | 'height'>, size: FetchSize | undefined, floor?: Floor): Asked {
   const tile = !!size && (!o.width || !o.height);
-  return {
-    width: o.width || size?.width || FALLBACK.width,
-    height: o.height || size?.height || FALLBACK.height,
-    scale: tile ? clamp(Math.round(size!.zoom * 100) / 100, 0.25, 4) : 1,
-    tile,
-  };
+  const width = o.width || size?.width || FALLBACK.width;
+  const height = o.height || size?.height || FALLBACK.height;
+  if (tile && floor && (width < floor.width || height < floor.height)) {
+    const k = Math.max(floor.width / width, floor.height / height);
+    // Up to the next pixel, but not for a float's last digit (220 × 500/220 is 500, not 501).
+    const up = (v: number) => Math.ceil(v - 1e-6);
+    return { width: up(width * k), height: up(height * k), scale: 1, tile, shrunk: true };
+  }
+  return { width, height, scale: tile ? clamp(Math.round(size!.zoom * 100) / 100, 0.25, 4) : 1, tile };
 }
+
+/** How long a renderer's minimum is trusted before the tile's own size is tried again (its minimum may have been lowered). */
+export const FLOOR_TTL_MS = 60 * 60_000;
+
+/** The minimum each Grafana's renderer answered with, learnt from a picture bigger than asked. */
+const floors = new Map<string, Floor & { at: number }>();
 
 const lastGood = new Map<string, PanelData>();
 
@@ -128,17 +148,29 @@ export async function fetchPanel(ctx: Pick<FetchContext<PanelOpts>, 'options' | 
   const conn = connection(src.conn);
   if (!conn) return { state: 'waiting', at: now };
   const tz = localZone();
-  const asked = askedSize(o, ctx.size);
-  const ro: RenderOptions = { width: asked.width, height: asked.height, scale: asked.scale, theme: o.theme, historyMs: o.historyMs, ...(tz ? { tz } : {}) };
-  const key = JSON.stringify([src.conn, conn.base, ref, ro]);
+  // The same widget whether or not its picture is shrunk: its last good one stands in while Grafana is out of reach.
+  const key = JSON.stringify([src.conn, conn.base, ref, o.width, o.height, ctx.size ?? null, o.theme, o.historyMs, tz ?? null]);
+  const known = floors.get(conn.base);
+  let asked = askedSize(o, ctx.size, known && now - known.at < FLOOR_TTL_MS ? known : undefined);
+  const render = async (a: Asked) => {
+    const ro: RenderOptions = { width: a.width, height: a.height, scale: a.scale, theme: o.theme, historyMs: o.historyMs, ...(tz ? { tz } : {}) };
+    return ctx.canvas.loadImage(await renderPanel(conn, ref, { ...ro, ...(ctx.signal ? { signal: ctx.signal } : {}), ...(doFetch ? { fetch: doFetch } : {}) }));
+  };
   try {
-    const png = await renderPanel(conn, ref, { ...ro, ...(ctx.signal ? { signal: ctx.signal } : {}), ...(doFetch ? { fetch: doFetch } : {}) });
-    const img = await ctx.canvas.loadImage(png);
-    const out: PanelData = { state: 'ok', at: now, img, width: img.width, height: img.height, asked };
-    // Bigger than asked: the renderer's minimum (a pixel or two of rounding is not).
+    let img = await render(asked);
+    let floor: Floor | undefined = asked.shrunk ? { width: known!.width, height: known!.height } : undefined;
+    // Bigger than asked (a pixel or two of rounding is not): the renderer's minimum.
     if (img.width > Math.round(asked.width * asked.scale) + 2 || img.height > Math.round(asked.height * asked.scale) + 2) {
-      out.floor = { width: Math.round(img.width / asked.scale), height: Math.round(img.height / asked.scale) };
+      floor = { width: Math.round(img.width / asked.scale), height: Math.round(img.height / asked.scale) };
+      floors.set(conn.base, { ...floor, at: now });
+      // A tile's own size: asked again at once, at the minimum in the tile's shape, to fill it whole.
+      const again = askedSize(o, ctx.size, floor);
+      if (again.shrunk) {
+        img = await render(again);
+        asked = again;
+      }
     }
+    const out: PanelData = { state: 'ok', at: now, img, width: img.width, height: img.height, asked, ...(floor ? { floor } : {}) };
     lastGood.delete(key);
     lastGood.set(key, out);
     while (lastGood.size > 20) lastGood.delete(lastGood.keys().next().value!);
@@ -174,6 +206,14 @@ const FLOOR_HINT = L(
   'Grafanas Renderer zeichnet nicht kleiner als {min}. Starte ihn mit:',
   'Grafana 渲染器最小绘制 {min}。启动时设置：',
   'Grafana 算繪器最小繪製 {min}。啟動時設定：',
+);
+// The same, when the picture was drawn at that minimum and shrunk to fill the tile: it works, the text is just smaller.
+const SHRUNK_HINT = L(
+  "Shrunk from Grafana's minimum, {min}. For bigger text:",
+  'Encogido desde el mínimo de Grafana, {min}. Para letra más grande:',
+  'Verkleinert vom Grafana-Minimum {min}. Für größere Schrift:',
+  '已从 Grafana 的最小尺寸 {min} 缩小。如需更大的字：',
+  '已從 Grafana 的最小尺寸 {min} 縮小。如需更大的字：',
 );
 const SIZE_HINT = L('Grafana draws {a}; this tile is {b}', 'Grafana dibuja {a}; esta tesela mide {b}', 'Grafana zeichnet {a}; diese Kachel ist {b}', 'Grafana 绘制 {a}；此格子为 {b}', 'Grafana 繪製 {a}；此方格為 {b}');
 
@@ -233,12 +273,16 @@ function paint(g: Graphics, ctx: Ctx, d: PanelData): void {
   const img = d.img!;
   const k = Math.min(box.w / img.width, box.h / img.height);
   const w = Math.round(img.width * k), h = Math.round(img.height * k);
-  // In the editor, a picture drawn at the renderer's minimum steps back for how to fix it.
+  // In the editor, a picture drawn at the renderer's minimum says how to get bigger text:
+  // over the picture when it doesn't fit the tile, under it when it was shrunk to.
   const floor = ctx.preview && !d.stale && d.floor && d.asked ? d.floor : undefined;
+  const shrunk = !!floor && !!d.asked?.shrunk;
   g.save();
   if (d.stale) g.globalAlpha = 0.45;
-  else if (floor) g.globalAlpha = 0.2;
+  else if (floor && !shrunk) g.globalAlpha = 0.2;
+  // Shrinking a picture drawn bigger: the best filter there is.
   g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
   g.drawImage(img, box.x + Math.round((box.w - w) / 2), box.y + Math.round((box.h - h) / 2), w, h);
   g.restore();
   const size = clamp(Math.round(box.h / 14), MIN_PX, 16);
@@ -251,8 +295,17 @@ function paint(g: Graphics, ctx: Ctx, d: PanelData): void {
     const f = { size, family: theme.fonts.sans, color };
     kit.drawTracked(g, kit.truncate(g, text, box.w - size, f), box.x + size / 2, box.y + box.h - (lh - size) / 2 - size * 0.2, f);
   };
-  if (floor) {
-    drawMessage(g, ctx, ctx.t(FLOOR_HINT).replace('{min}', `${floor.width} × ${floor.height}`), { detail: `BROWSER_MIN_WIDTH=${d.asked!.width} BROWSER_MIN_HEIGHT=${d.asked!.height}`, color: c.warn });
+  // The minimum to start the renderer with: this tile's own size (widget pixels are Grafana's CSS pixels).
+  const env = `BROWSER_MIN_WIDTH=${Math.floor(box.w)} BROWSER_MIN_HEIGHT=${Math.floor(box.h)}`;
+  if (floor && shrunk) {
+    const band = { x: box.x, y: box.y + Math.round(box.h * 0.55), w: box.w, h: box.h - Math.round(box.h * 0.55) };
+    g.fillStyle = c.bg;
+    g.globalAlpha = 0.85;
+    g.fillRect(band.x, band.y, band.w, band.h);
+    g.globalAlpha = 1;
+    drawMessage(g, ctx, ctx.t(SHRUNK_HINT).replace('{min}', `${floor.width} × ${floor.height}`), { detail: env, box: band });
+  } else if (floor) {
+    drawMessage(g, ctx, ctx.t(FLOOR_HINT).replace('{min}', `${floor.width} × ${floor.height}`), { detail: env, color: c.warn });
   } else if (d.stale && d.error) line(`${problemText(ctx, d.error.problem)} · ${ctx.fmt.ago(d.at)}`, c.warn);
   else if (ctx.preview && !d.asked?.tile && Math.abs(img.width / img.height - box.w / box.h) > 0.04 * (box.w / box.h)) {
     line(ctx.t(SIZE_HINT).replace('{a}', `${img.width} × ${img.height}`).replace('{b}', `${Math.round(box.w)} × ${Math.round(box.h)}`), c.inkDim);
