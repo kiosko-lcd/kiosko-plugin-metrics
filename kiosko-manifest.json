@@ -1552,7 +1552,7 @@
           "width": 0,
           "height": 0,
           "historyMs": 0,
-          "theme": "dark"
+          "theme": "kiosko"
         },
         "x-ui": {},
         "type": "object",
@@ -1657,7 +1657,8 @@
           },
           "theme": {
             "title": "Grafana's theme",
-            "default": "dark",
+            "description": "As Kiosko's: Grafana's light or dark theme, as the screen's theme is now, and it follows a switch, by the time of day too (Kiosko 0.2.21 or later; before it, dark).",
+            "default": "kiosko",
             "x-ui": {
               "label": {
                 "en": "Grafana's theme",
@@ -1666,7 +1667,21 @@
                 "zh-Hans": "Grafana 主题",
                 "zh-Hant": "Grafana 主題"
               },
+              "help": {
+                "en": "As Kiosko's: Grafana's light or dark theme, as the screen's theme is now, and it follows a switch, by the time of day too (Kiosko 0.2.21 or later; before it, dark).",
+                "es": "Como el de Kiosko: el tema claro u oscuro de Grafana según sea ahora el tema de la pantalla, y lo sigue cuando cambia, también por la hora (Kiosko 0.2.21 o posterior; antes, oscuro).",
+                "de": "Wie Kiosko: Grafanas helles oder dunkles Design, je nachdem, wie das Design des Bildschirms gerade ist, und es folgt jedem Wechsel, auch nach Tageszeit (ab Kiosko 0.2.21; davor dunkel).",
+                "zh-Hans": "跟随 Kiosko：按屏幕当前主题使用 Grafana 的浅色或深色主题，主题切换（包括按时间切换）时随之改变（需要 Kiosko 0.2.21 或更高版本；更早版本为深色）。",
+                "zh-Hant": "跟隨 Kiosko：依螢幕目前的主題使用 Grafana 的淺色或深色主題，主題切換（包括依時間切換）時隨之改變（需要 Kiosko 0.2.21 或更新版本；更早版本為深色）。"
+              },
               "labels": {
+                "kiosko": {
+                  "en": "As Kiosko's",
+                  "es": "Como el de Kiosko",
+                  "de": "Wie Kiosko",
+                  "zh-Hans": "跟随 Kiosko",
+                  "zh-Hant": "跟隨 Kiosko"
+                },
                 "dark": {
                   "en": "Dark",
                   "es": "Oscuro",
@@ -1685,6 +1700,7 @@
             },
             "type": "string",
             "enum": [
+              "kiosko",
               "dark",
               "light"
             ]

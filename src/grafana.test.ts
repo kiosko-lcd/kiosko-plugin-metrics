@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { parsePanelLink, relative, renderPanel, renderPath, type RenderOptions } from './grafana.ts';
 import { ApiError, keep, type Conn } from './http.ts';
-import { askedSize, FALLBACK, fetchPanel } from './panel.ts';
+import { askedSize, FALLBACK, FLOOR_TTL_MS, fetchPanel, grafanaTheme } from './panel.ts';
 import { GRAFANA } from './sources.ts';
 import { answer, failed, fakeFetch, fixtureBytes } from './test-helpers.ts';
 
@@ -87,12 +87,15 @@ test("the widget's fetch: the picture decoded at the size Grafana drew it; the l
 });
 
 test("the size asked of Grafana: a size given wins, else the tile's at its zoom, else the fallback", () => {
-  const tile = { width: 470, height: 220, zoom: 1.5 };
+  const tile = { width: 470, height: 220, zoom: 1.5, dark: true };
   assert.deepEqual(askedSize({ width: 0, height: 0 }, tile), { width: 470, height: 220, scale: 1.5, tile: true });
   assert.deepEqual(askedSize({ width: 800, height: 0 }, tile), { width: 800, height: 220, scale: 1.5, tile: true });
   assert.deepEqual(askedSize({ width: 800, height: 400 }, tile), { width: 800, height: 400, scale: 1, tile: false });
   assert.deepEqual(askedSize({ width: 0, height: 0 }, undefined), { ...FALLBACK, scale: 1, tile: false });
-  assert.equal(askedSize({ width: 0, height: 0 }, { ...tile, zoom: 9 }).scale, 4, "the renderer's largest scale");
+  assert.equal(askedSize({ width: 0, height: 0 }, { ...tile, zoom: 9, dark: true }).scale, 4, "the renderer's largest scale");
+  // Under the renderer's minimum: the least that covers it, in the tile's shape.
+  assert.deepEqual(askedSize({ width: 0, height: 0 }, { width: 470, height: 220, zoom: 1, dark: true }, { width: 1000, height: 500 }), { width: 1069, height: 500, scale: 1, tile: true, shrunk: true });
+  assert.deepEqual(askedSize({ width: 0, height: 0 }, { width: 172, height: 320, zoom: 1, dark: true }, { width: 1000, height: 500 }), { width: 1000, height: 1861, scale: 1, tile: true, shrunk: true });
 });
 
 test("the widget's fetch at the tile's size: asked at it, and a picture bigger than asked is the renderer's minimum", async () => {
@@ -102,15 +105,71 @@ test("the widget's fetch at the tile's size: asked at it, and a picture bigger t
   const options = { link: 'abc/2', width: 0, height: 0, historyMs: 0, theme: 'dark' as const };
   // The fixture is 320 × 200: what a tile of 160 × 100 at zoom 2 asks for.
   const { fetch, asked } = fakeFetch(() => answer(fixtureBytes('grafana-render-320x200.png'), 200, 'image/png'));
-  const fits = await fetchPanel({ options, sources, canvas, size: { width: 160, height: 100, zoom: 2 } }, 1, fetch);
+  const fits = await fetchPanel({ options, sources, canvas, size: { width: 160, height: 100, zoom: 2, dark: true } }, 1, fetch);
   const q = asked[0]!.url.searchParams;
   assert.deepEqual([q.get('width'), q.get('height'), q.get('scale'), q.get('hideLogo')], ['160', '100', '2', 'true']);
   assert.deepEqual(fits.asked, { width: 160, height: 100, scale: 2, tile: true });
   assert.equal(fits.floor, undefined);
-  // A tile of 120 × 80 gets 320 × 200 back: the renderer's minimum, said in CSS pixels.
-  const small = await fetchPanel({ options, sources, canvas, size: { width: 120, height: 80, zoom: 1 } }, 1, fetch);
+  // A tile of 120 × 80 gets 320 × 200 back: the renderer's minimum, said in CSS pixels (and asked again in the tile's shape).
+  const small = await fetchPanel({ options, sources, canvas, size: { width: 120, height: 80, zoom: 1, dark: true } }, 1, fetch);
   assert.deepEqual(small.floor, { width: 320, height: 200 });
   // Kiosko before 0.2.21 says no size: the fallback.
   await fetchPanel({ options, sources, canvas }, 1, fetch);
-  assert.deepEqual([asked[2]!.url.searchParams.get('width'), asked[2]!.url.searchParams.get('height'), asked[2]!.url.searchParams.get('scale')], [String(FALLBACK.width), String(FALLBACK.height), null]);
+  const last = asked.at(-1)!.url.searchParams;
+  assert.deepEqual([last.get('width'), last.get('height'), last.get('scale')], [String(FALLBACK.width), String(FALLBACK.height), null]);
+});
+
+/** A renderer as the real one: nothing under 160 × 100 CSS pixels, then `scale`. */
+function renderer(min = { width: 160, height: 100 }) {
+  return fakeFetch((a) => {
+    const q = a.url.searchParams;
+    const scale = Number(q.get('scale') ?? 1);
+    const w = Math.round(Math.max(Number(q.get('width')), min.width) * scale);
+    const h = Math.round(Math.max(Number(q.get('height')), min.height) * scale);
+    return answer(createCanvas(w, h).toBuffer('image/png'), 200, 'image/png');
+  });
+}
+
+test("a tile smaller than the renderer's minimum: drawn at the minimum in the tile's shape, shrunk here; learnt once, tried again later", async () => {
+  const at = { base: 'https://small-renderer.example.com', headers: {} };
+  const sources = { [GRAFANA]: { conn: keep('grafana', 'shrink', at), configured: true } };
+  const canvas = { createCanvas, loadImage } as never;
+  const options = { link: 'abc/2', width: 0, height: 0, historyMs: 0, theme: 'dark' as const };
+  const tile = { width: 120, height: 80, zoom: 1, dark: true };
+  const r = renderer();
+  // First the tile's own size; the answer is the minimum, so asked again at once: 160 × 107, the tile's shape.
+  const d = await fetchPanel({ options, sources, canvas, size: tile }, 1_000, r.fetch);
+  const sizes = () => r.asked.map((a) => `${a.url.searchParams.get('width')}x${a.url.searchParams.get('height')}`);
+  assert.deepEqual(sizes(), ['120x80', '160x107']);
+  assert.deepEqual([d.width, d.height, d.asked?.shrunk, d.floor], [160, 107, true, { width: 160, height: 100 }]);
+  // Next time it knows: one request, straight at the minimum.
+  await fetchPanel({ options, sources, canvas, size: tile }, 2_000, r.fetch);
+  assert.deepEqual(sizes().slice(2), ['160x107']);
+  // A tile the renderer can draw is asked as it is, zoom and all.
+  await fetchPanel({ options, sources, canvas, size: { width: 300, height: 200, zoom: 1.5, dark: true } }, 3_000, r.fetch);
+  assert.deepEqual([sizes().at(-1), r.asked.at(-1)!.url.searchParams.get('scale')], ['300x200', '1.5']);
+  // An hour on, the tile's own size is tried again: the renderer's minimum may have been lowered.
+  const lowered = renderer({ width: 100, height: 60 });
+  const later = await fetchPanel({ options, sources, canvas, size: tile }, 1_000 + FLOOR_TTL_MS + 1, lowered.fetch);
+  assert.deepEqual([lowered.asked.length, later.width, later.height, later.asked?.shrunk, later.floor], [1, 120, 80, undefined, undefined]);
+  // Width and height given in the options are not changed: fitted, and the preview says the minimum.
+  const fixed = await fetchPanel({ options: { ...options, width: 120, height: 80 }, sources, canvas, size: tile }, 4_000, r.fetch);
+  assert.deepEqual([fixed.width, fixed.height, fixed.asked?.shrunk, fixed.floor], [160, 100, undefined, { width: 160, height: 100 }]);
+});
+
+test("Grafana's theme: as Kiosko's follows the screen's, light or dark; one chosen is kept", async () => {
+  assert.equal(grafanaTheme('kiosko', { dark: false }), 'light');
+  assert.equal(grafanaTheme('kiosko', { dark: true }), 'dark');
+  assert.equal(grafanaTheme('kiosko', undefined), 'dark', 'Kiosko before 0.2.21 says nothing: dark');
+  assert.equal(grafanaTheme('dark', { dark: false }), 'dark');
+  assert.equal(grafanaTheme('light', { dark: true }), 'light');
+  const at = { base: 'https://themed.example.com', headers: {} };
+  const sources = { [GRAFANA]: { conn: keep('grafana', 'themed', at), configured: true } };
+  const canvas = { createCanvas, loadImage } as never;
+  const options = { link: 'abc/2', width: 0, height: 0, historyMs: 0, theme: 'kiosko' as const };
+  const r = renderer();
+  // The screen turns light (paper, or by the time of day): Kiosko fetches again, and Grafana is asked for its light theme.
+  await fetchPanel({ options, sources, canvas, size: { width: 300, height: 200, zoom: 1, dark: true } }, 1, r.fetch);
+  await fetchPanel({ options, sources, canvas, size: { width: 300, height: 200, zoom: 1, dark: false } }, 2, r.fetch);
+  assert.deepEqual(r.asked.map((a) => a.url.searchParams.get('theme')), ['dark', 'light']);
 });
