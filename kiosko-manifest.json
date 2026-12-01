@@ -1,0 +1,2258 @@
+{
+  "manifest": 1,
+  "id": "metrics",
+  "package": "kiosko-plugin-metrics",
+  "name": {
+    "en": "Your metrics",
+    "es": "Tus métricas",
+    "de": "Deine Metriken",
+    "zh-Hans": "你的指标",
+    "zh-Hant": "你的指標"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "Prometheus, Alertmanager and Grafana on your panel: any PromQL query as a big number, a chart of the last hour or traffic lights with thresholds; the alerts firing, the critical ones full screen; and Grafana panels as Grafana draws them. Also VictoriaMetrics, Thanos and Mimir, several servers at once.",
+    "es": "Prometheus, Alertmanager y Grafana en tu panel: cualquier consulta PromQL como número grande, gráfica de la última hora o semáforo con umbrales; las alertas activas, las críticas a pantalla completa; y paneles de Grafana tal como los dibuja Grafana. También VictoriaMetrics, Thanos y Mimir, varios servidores a la vez.",
+    "de": "Prometheus, Alertmanager und Grafana auf deinem Panel: jede PromQL-Abfrage als große Zahl, Diagramm der letzten Stunde oder Ampel mit Schwellen; die feuernden Alarme, kritische im Vollbild; und Grafana-Panels, wie Grafana sie zeichnet. Auch VictoriaMetrics, Thanos und Mimir, mehrere Server zugleich.",
+    "zh-Hans": "Prometheus、Alertmanager 和 Grafana 上副屏：任意 PromQL 查询显示为大数字、最近一小时的图表或带阈值的红绿灯；正在触发的警报，严重的全屏提醒；以及按 Grafana 原样绘制的面板。也支持 VictoriaMetrics、Thanos 和 Mimir，可同时连接多台服务器。",
+    "zh-Hant": "Prometheus、Alertmanager 與 Grafana 上面板：任意 PromQL 查詢顯示為大數字、最近一小時的圖表或帶門檻的紅綠燈；正在觸發的警報，嚴重的全螢幕提醒；以及依 Grafana 原樣繪製的面板。也支援 VictoriaMetrics、Thanos 與 Mimir，可同時連接多台伺服器。"
+  },
+  "author": "Loksly",
+  "license": "MIT",
+  "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-metrics#readme",
+  "repository": "https://github.com/kiosko-lcd/kiosko-plugin-metrics",
+  "icon": "chart-line",
+  "sdk": "^0.2.0",
+  "platforms": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "languages": [
+    "en",
+    "es",
+    "de",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "categories": [
+    "dev"
+  ],
+  "tags": [
+    "prometheus",
+    "promql",
+    "metrics",
+    "monitoring",
+    "victoriametrics",
+    "thanos",
+    "mimir",
+    "chart",
+    "status",
+    "alertmanager",
+    "alerts",
+    "on-call",
+    "grafana",
+    "dashboard"
+  ],
+  "permissions": {
+    "network": [
+      "user"
+    ]
+  },
+  "riskyOptions": [
+    {
+      "path": "metrics/prometheus: url",
+      "risk": [
+        "network"
+      ],
+      "secret": false
+    },
+    {
+      "path": "metrics/prometheus: token",
+      "risk": [],
+      "secret": true
+    },
+    {
+      "path": "metrics/prometheus: password",
+      "risk": [],
+      "secret": true
+    },
+    {
+      "path": "metrics/alertmanager: url",
+      "risk": [
+        "network"
+      ],
+      "secret": false
+    },
+    {
+      "path": "metrics/alertmanager: token",
+      "risk": [],
+      "secret": true
+    },
+    {
+      "path": "metrics/alertmanager: password",
+      "risk": [],
+      "secret": true
+    },
+    {
+      "path": "metrics/grafana: url",
+      "risk": [
+        "network"
+      ],
+      "secret": false
+    },
+    {
+      "path": "metrics/grafana: token",
+      "risk": [],
+      "secret": true
+    },
+    {
+      "path": "metrics/grafana: password",
+      "risk": [],
+      "secret": true
+    }
+  ],
+  "requires": [],
+  "optional": [],
+  "widgets": [
+    {
+      "type": "metrics/stat",
+      "name": {
+        "en": "Metric",
+        "es": "Métrica",
+        "de": "Metrik",
+        "zh-Hans": "指标",
+        "zh-Hant": "指標"
+      },
+      "description": {
+        "en": "Any PromQL query as a big number with its unit, coloured by thresholds, with a curve of the last hour under it: a cluster's CPU, p99 latency, errors per minute, a queue's depth.",
+        "es": "Cualquier consulta PromQL como un número grande con su unidad, con colores según umbrales y una curva de la última hora debajo: la CPU de un clúster, la latencia p99, errores por minuto, la cola de mensajes.",
+        "de": "Jede PromQL-Abfrage als große Zahl mit Einheit, gefärbt nach Schwellen, mit einer Kurve der letzten Stunde darunter: CPU eines Clusters, p99-Latenz, Fehler pro Minute, Länge einer Warteschlange.",
+        "zh-Hans": "把任意 PromQL 查询显示为带单位的大数字，按阈值变色，下方附最近一小时的曲线：集群 CPU、p99 延迟、每分钟错误数、消息队列长度。",
+        "zh-Hant": "將任意 PromQL 查詢顯示為帶單位的大數字，依門檻變色，下方附最近一小時的曲線：叢集 CPU、p99 延遲、每分鐘錯誤數、訊息佇列長度。"
+      },
+      "icon": "gauge",
+      "category": "dev",
+      "tags": [
+        "prometheus",
+        "promql",
+        "metrics",
+        "monitoring",
+        "victoriametrics",
+        "thanos",
+        "mimir"
+      ],
+      "size": {
+        "min": {
+          "w": 120,
+          "h": 80
+        },
+        "preferred": {
+          "w": 320,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "metrics/prometheus"
+      ],
+      "options": {
+        "default": {
+          "query": "",
+          "label": "",
+          "scale": "none",
+          "unit": "",
+          "prefix": "",
+          "decimals": -1,
+          "thresholds": [],
+          "historyMs": 3600000
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "PromQL query",
+            "description": "Asked to the Prometheus of the widget's profile at every refresh. An expensive one: give the tile a longer refresh interval.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "PromQL query",
+                "es": "Consulta PromQL",
+                "de": "PromQL-Abfrage",
+                "zh-Hans": "PromQL 查询",
+                "zh-Hant": "PromQL 查詢"
+              },
+              "help": {
+                "en": "Asked to the Prometheus of the widget's profile at every refresh. An expensive one: give the tile a longer refresh interval.",
+                "es": "Se pregunta al Prometheus del perfil del widget en cada refresco. Si es cara, dale a la tesela un intervalo de refresco más largo.",
+                "de": "Wird bei jeder Aktualisierung an den Prometheus des Widget-Profils gestellt. Ist sie teuer, gib der Kachel ein längeres Aktualisierungsintervall.",
+                "zh-Hans": "每次刷新时发送给小组件所选配置的 Prometheus。开销大的查询请给格子设置更长的刷新间隔。",
+                "zh-Hant": "每次重新整理時傳送給小工具所選設定檔的 Prometheus。耗時的查詢請為方格設定較長的重新整理間隔。"
+              },
+              "multiline": true,
+              "placeholder": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))"
+            },
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "description": "A few words above the value. The tile's title works too.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Label",
+                "es": "Etiqueta",
+                "de": "Beschriftung",
+                "zh-Hans": "标签",
+                "zh-Hant": "標籤"
+              },
+              "help": {
+                "en": "A few words above the value. The tile's title works too.",
+                "es": "Unas palabras encima del valor. También vale el título de la tesela.",
+                "de": "Ein paar Worte über dem Wert. Der Titel der Kachel geht auch.",
+                "zh-Hans": "数值上方的几个字。也可以用格子的标题。",
+                "zh-Hant": "數值上方的幾個字。也可以用方格的標題。"
+              },
+              "placeholder": "p99 latency"
+            },
+            "type": "string"
+          },
+          "scale": {
+            "title": "Scale",
+            "description": "Prometheus counts in base units: seconds, bytes, ratios. The unit below is written after the scale's (MiB + /s → MiB/s).",
+            "default": "none",
+            "x-ui": {
+              "label": {
+                "en": "Scale",
+                "es": "Escala",
+                "de": "Skala",
+                "zh-Hans": "换算",
+                "zh-Hant": "換算"
+              },
+              "help": {
+                "en": "Prometheus counts in base units: seconds, bytes, ratios. The unit below is written after the scale's (MiB + /s → MiB/s).",
+                "es": "Prometheus cuenta en unidades base: segundos, bytes, proporciones. La unidad de abajo va detrás de la de la escala (MiB + /s → MiB/s).",
+                "de": "Prometheus zählt in Basiseinheiten: Sekunden, Bytes, Anteile. Die Einheit unten folgt der der Skala (MiB + /s → MiB/s).",
+                "zh-Hans": "Prometheus 使用基本单位：秒、字节、比例。下方的单位写在换算单位之后（MiB + /s → MiB/s）。",
+                "zh-Hant": "Prometheus 使用基本單位：秒、位元組、比例。下方的單位寫在換算單位之後（MiB + /s → MiB/s）。"
+              },
+              "labels": {
+                "none": {
+                  "en": "As it comes",
+                  "es": "Tal cual",
+                  "de": "Wie geliefert",
+                  "zh-Hans": "原样",
+                  "zh-Hant": "原樣"
+                },
+                "ratio": {
+                  "en": "Ratio as % (0.42 → 42%)",
+                  "es": "Proporción en % (0,42 → 42 %)",
+                  "de": "Anteil in % (0,42 → 42 %)",
+                  "zh-Hans": "比例转为 %（0.42 → 42%）",
+                  "zh-Hant": "比例轉為 %（0.42 → 42%）"
+                },
+                "bytes": {
+                  "en": "Bytes (KiB, MiB, GiB…)",
+                  "es": "Bytes (KiB, MiB, GiB…)",
+                  "de": "Bytes (KiB, MiB, GiB…)",
+                  "zh-Hans": "字节（KiB、MiB、GiB…）",
+                  "zh-Hant": "位元組（KiB、MiB、GiB…）"
+                },
+                "seconds": {
+                  "en": "Seconds (ms, s, min, h…)",
+                  "es": "Segundos (ms, s, min, h…)",
+                  "de": "Sekunden (ms, s, min, h…)",
+                  "zh-Hans": "秒（ms、s、min、h…）",
+                  "zh-Hant": "秒（ms、s、min、h…）"
+                },
+                "short": {
+                  "en": "Big numbers (k, M, G…)",
+                  "es": "Números grandes (k, M, G…)",
+                  "de": "Große Zahlen (k, M, G…)",
+                  "zh-Hans": "大数（k、M、G…）",
+                  "zh-Hant": "大數（k、M、G…）"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "none",
+              "ratio",
+              "bytes",
+              "seconds",
+              "short"
+            ]
+          },
+          "unit": {
+            "title": "Unit",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Unit",
+                "es": "Unidad",
+                "de": "Einheit",
+                "zh-Hans": "单位",
+                "zh-Hant": "單位"
+              },
+              "placeholder": "req/s"
+            },
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Before the value",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Before the value",
+                "es": "Antes del valor",
+                "de": "Vor dem Wert",
+                "zh-Hans": "数值前缀",
+                "zh-Hant": "數值前綴"
+              },
+              "advanced": true,
+              "placeholder": "$"
+            },
+            "type": "string"
+          },
+          "decimals": {
+            "title": "Decimals",
+            "description": "-1: automatic, fewer as the number grows.",
+            "default": -1,
+            "x-ui": {
+              "label": {
+                "en": "Decimals",
+                "es": "Decimales",
+                "de": "Nachkommastellen",
+                "zh-Hans": "小数位数",
+                "zh-Hant": "小數位數"
+              },
+              "help": {
+                "en": "-1: automatic, fewer as the number grows.",
+                "es": "-1: automático, menos cuanto mayor es el número.",
+                "de": "-1: automatisch, weniger, je größer die Zahl.",
+                "zh-Hans": "-1：自动，数值越大位数越少。",
+                "zh-Hant": "-1：自動，數值越大位數越少。"
+              }
+            },
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 6
+          },
+          "thresholds": {
+            "title": "Colours by value",
+            "description": "The first that holds wins: >= 0.9, > 30, < 1, = 0, != 1, or a bare number (meaning >=). Compared with the value as the query returns it, before the scale (0.25 for 25%, 0.5 for 500 ms).",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Colours by value",
+                "es": "Colores según el valor",
+                "de": "Farben nach Wert",
+                "zh-Hans": "按数值变色",
+                "zh-Hant": "依數值變色"
+              },
+              "help": {
+                "en": "The first that holds wins: >= 0.9, > 30, < 1, = 0, != 1, or a bare number (meaning >=). Compared with the value as the query returns it, before the scale (0.25 for 25%, 0.5 for 500 ms).",
+                "es": "Gana la primera que se cumple: >= 0.9, > 30, < 1, = 0, != 1, o un número solo (es >=). Se compara con el valor tal como lo devuelve la consulta, antes de la escala (0.25 para 25 %, 0.5 para 500 ms).",
+                "de": "Die erste zutreffende gilt: >= 0.9, > 30, < 1, = 0, != 1 oder eine bloße Zahl (bedeutet >=). Verglichen wird der Wert, wie die Abfrage ihn liefert, vor der Skala (0.25 für 25 %, 0.5 für 500 ms).",
+                "zh-Hans": "第一个成立的条件生效：>= 0.9、> 30、< 1、= 0、!= 1，或单独一个数字（表示 >=）。比较的是查询返回的原始值，换算之前（25% 写 0.25，500 ms 写 0.5）。",
+                "zh-Hant": "第一個成立的條件生效：>= 0.9、> 30、< 1、= 0、!= 1，或單獨一個數字（表示 >=）。比較的是查詢傳回的原始值，換算之前（25% 寫 0.25，500 ms 寫 0.5）。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": {
+                "when": "",
+                "tone": "warn"
+              },
+              "x-ui": {},
+              "type": "object",
+              "properties": {
+                "when": {
+                  "title": "When",
+                  "default": "",
+                  "x-ui": {
+                    "label": {
+                      "en": "When",
+                      "es": "Cuando",
+                      "de": "Wenn",
+                      "zh-Hans": "条件",
+                      "zh-Hant": "條件"
+                    },
+                    "placeholder": ">= 0.9"
+                  },
+                  "type": "string"
+                },
+                "tone": {
+                  "title": "Colour",
+                  "default": "warn",
+                  "x-ui": {
+                    "label": {
+                      "en": "Colour",
+                      "es": "Color",
+                      "de": "Farbe",
+                      "zh-Hans": "颜色",
+                      "zh-Hant": "顏色"
+                    },
+                    "labels": {
+                      "ok": {
+                        "en": "Green (fine)",
+                        "es": "Verde (bien)",
+                        "de": "Grün (gut)",
+                        "zh-Hans": "绿色（正常）",
+                        "zh-Hant": "綠色（正常）"
+                      },
+                      "info": {
+                        "en": "Blue (note)",
+                        "es": "Azul (aviso)",
+                        "de": "Blau (Hinweis)",
+                        "zh-Hans": "蓝色（提示）",
+                        "zh-Hant": "藍色（提示）"
+                      },
+                      "warn": {
+                        "en": "Amber (watch)",
+                        "es": "Ámbar (ojo)",
+                        "de": "Bernstein (aufpassen)",
+                        "zh-Hans": "琥珀色（注意）",
+                        "zh-Hant": "琥珀色（注意）"
+                      },
+                      "alert": {
+                        "en": "Red (needs you)",
+                        "es": "Rojo (te necesita)",
+                        "de": "Rot (braucht dich)",
+                        "zh-Hans": "红色（需要处理）",
+                        "zh-Hant": "紅色（需要處理）"
+                      },
+                      "accent": {
+                        "en": "Accent",
+                        "es": "Acento",
+                        "de": "Akzent",
+                        "zh-Hans": "强调色",
+                        "zh-Hant": "強調色"
+                      },
+                      "dim": {
+                        "en": "Dim",
+                        "es": "Tenue",
+                        "de": "Gedämpft",
+                        "zh-Hans": "暗淡",
+                        "zh-Hant": "淡色"
+                      }
+                    }
+                  },
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "info",
+                    "warn",
+                    "alert",
+                    "accent",
+                    "dim"
+                  ]
+                }
+              }
+            },
+            "maxItems": 8
+          },
+          "historyMs": {
+            "title": "Curve of the last",
+            "description": "0: no curve, only the value. A longer curve asks more of the server.",
+            "default": 3600000,
+            "x-ui": {
+              "label": {
+                "en": "Curve of the last",
+                "es": "Curva de las últimas",
+                "de": "Kurve der letzten",
+                "zh-Hans": "曲线时长",
+                "zh-Hant": "曲線時長"
+              },
+              "help": {
+                "en": "0: no curve, only the value. A longer curve asks more of the server.",
+                "es": "0: sin curva, solo el valor. Una curva más larga le pide más al servidor.",
+                "de": "0: keine Kurve, nur der Wert. Eine längere Kurve verlangt dem Server mehr ab.",
+                "zh-Hans": "0：不显示曲线，只显示数值。曲线越长，服务器负担越大。",
+                "zh-Hant": "0：不顯示曲線，只顯示數值。曲線越長，伺服器負擔越大。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 604800000
+          }
+        }
+      },
+      "screenshot": "docs/stat.png",
+      "animated": false,
+      "urgent": true
+    },
+    {
+      "type": "metrics/chart",
+      "name": {
+        "en": "Metric chart",
+        "es": "Gráfica de métrica",
+        "de": "Metrik-Diagramm",
+        "zh-Hans": "指标图表",
+        "zh-Hant": "指標圖表"
+      },
+      "description": {
+        "en": "A PromQL query over the last hour: a line per series (a node, a service, a status code), with each one's latest value and the thresholds drawn.",
+        "es": "Una consulta PromQL durante la última hora: una línea por serie (un nodo, un servicio, un código de estado), con el último valor de cada una y los umbrales dibujados.",
+        "de": "Eine PromQL-Abfrage über die letzte Stunde: eine Linie pro Reihe (ein Knoten, ein Dienst, ein Statuscode), mit dem letzten Wert jeder Reihe und den eingezeichneten Schwellen.",
+        "zh-Hans": "PromQL 查询最近一小时的走势：每个序列一条线（一个节点、一个服务、一个状态码），附各自的最新值和阈值线。",
+        "zh-Hant": "PromQL 查詢最近一小時的走勢：每個序列一條線（一個節點、一個服務、一個狀態碼），附各自的最新值與門檻線。"
+      },
+      "icon": "chart-line",
+      "category": "dev",
+      "tags": [
+        "prometheus",
+        "promql",
+        "metrics",
+        "monitoring",
+        "chart"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 100
+        },
+        "preferred": {
+          "w": 480,
+          "h": 240
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "metrics/prometheus"
+      ],
+      "options": {
+        "default": {
+          "query": "",
+          "legend": "",
+          "scale": "none",
+          "unit": "",
+          "prefix": "",
+          "decimals": -1,
+          "thresholds": [],
+          "historyMs": 3600000,
+          "maxSeries": 6,
+          "showLegend": true,
+          "showZero": false
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "PromQL query",
+            "description": "Asked to the Prometheus of the widget's profile at every refresh. An expensive one: give the tile a longer refresh interval.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "PromQL query",
+                "es": "Consulta PromQL",
+                "de": "PromQL-Abfrage",
+                "zh-Hans": "PromQL 查询",
+                "zh-Hant": "PromQL 查詢"
+              },
+              "help": {
+                "en": "Asked to the Prometheus of the widget's profile at every refresh. An expensive one: give the tile a longer refresh interval.",
+                "es": "Se pregunta al Prometheus del perfil del widget en cada refresco. Si es cara, dale a la tesela un intervalo de refresco más largo.",
+                "de": "Wird bei jeder Aktualisierung an den Prometheus des Widget-Profils gestellt. Ist sie teuer, gib der Kachel ein längeres Aktualisierungsintervall.",
+                "zh-Hans": "每次刷新时发送给小组件所选配置的 Prometheus。开销大的查询请给格子设置更长的刷新间隔。",
+                "zh-Hant": "每次重新整理時傳送給小工具所選設定檔的 Prometheus。耗時的查詢請為方格設定較長的重新整理間隔。"
+              },
+              "multiline": true,
+              "placeholder": "sum by (instance) (rate(node_cpu_seconds_total{mode!=\"idle\"}[5m]))"
+            },
+            "type": "string"
+          },
+          "legend": {
+            "title": "Series names",
+            "description": "Labels in double braces, as Grafana's legend: {{instance}}, {{job}} · {{code}}. Empty: the labels that tell the series apart.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Series names",
+                "es": "Nombres de las series",
+                "de": "Namen der Reihen",
+                "zh-Hans": "序列名称",
+                "zh-Hant": "序列名稱"
+              },
+              "help": {
+                "en": "Labels in double braces, as Grafana's legend: {{instance}}, {{job}} · {{code}}. Empty: the labels that tell the series apart.",
+                "es": "Etiquetas entre dobles llaves, como la leyenda de Grafana: {{instance}}, {{job}} · {{code}}. Vacío: las etiquetas que distinguen las series.",
+                "de": "Labels in doppelten geschweiften Klammern, wie Grafanas Legende: {{instance}}, {{job}} · {{code}}. Leer: die Labels, die die Reihen unterscheiden.",
+                "zh-Hans": "用双大括号写标签，与 Grafana 的图例相同：{{instance}}、{{job}} · {{code}}。留空：区分各序列的标签。",
+                "zh-Hant": "用雙大括號寫標籤，與 Grafana 的圖例相同：{{instance}}、{{job}} · {{code}}。留空：區分各序列的標籤。"
+              },
+              "placeholder": "{{instance}}"
+            },
+            "type": "string"
+          },
+          "scale": {
+            "title": "Scale",
+            "description": "Prometheus counts in base units: seconds, bytes, ratios. The unit below is written after the scale's (MiB + /s → MiB/s).",
+            "default": "none",
+            "x-ui": {
+              "label": {
+                "en": "Scale",
+                "es": "Escala",
+                "de": "Skala",
+                "zh-Hans": "换算",
+                "zh-Hant": "換算"
+              },
+              "help": {
+                "en": "Prometheus counts in base units: seconds, bytes, ratios. The unit below is written after the scale's (MiB + /s → MiB/s).",
+                "es": "Prometheus cuenta en unidades base: segundos, bytes, proporciones. La unidad de abajo va detrás de la de la escala (MiB + /s → MiB/s).",
+                "de": "Prometheus zählt in Basiseinheiten: Sekunden, Bytes, Anteile. Die Einheit unten folgt der der Skala (MiB + /s → MiB/s).",
+                "zh-Hans": "Prometheus 使用基本单位：秒、字节、比例。下方的单位写在换算单位之后（MiB + /s → MiB/s）。",
+                "zh-Hant": "Prometheus 使用基本單位：秒、位元組、比例。下方的單位寫在換算單位之後（MiB + /s → MiB/s）。"
+              },
+              "labels": {
+                "none": {
+                  "en": "As it comes",
+                  "es": "Tal cual",
+                  "de": "Wie geliefert",
+                  "zh-Hans": "原样",
+                  "zh-Hant": "原樣"
+                },
+                "ratio": {
+                  "en": "Ratio as % (0.42 → 42%)",
+                  "es": "Proporción en % (0,42 → 42 %)",
+                  "de": "Anteil in % (0,42 → 42 %)",
+                  "zh-Hans": "比例转为 %（0.42 → 42%）",
+                  "zh-Hant": "比例轉為 %（0.42 → 42%）"
+                },
+                "bytes": {
+                  "en": "Bytes (KiB, MiB, GiB…)",
+                  "es": "Bytes (KiB, MiB, GiB…)",
+                  "de": "Bytes (KiB, MiB, GiB…)",
+                  "zh-Hans": "字节（KiB、MiB、GiB…）",
+                  "zh-Hant": "位元組（KiB、MiB、GiB…）"
+                },
+                "seconds": {
+                  "en": "Seconds (ms, s, min, h…)",
+                  "es": "Segundos (ms, s, min, h…)",
+                  "de": "Sekunden (ms, s, min, h…)",
+                  "zh-Hans": "秒（ms、s、min、h…）",
+                  "zh-Hant": "秒（ms、s、min、h…）"
+                },
+                "short": {
+                  "en": "Big numbers (k, M, G…)",
+                  "es": "Números grandes (k, M, G…)",
+                  "de": "Große Zahlen (k, M, G…)",
+                  "zh-Hans": "大数（k、M、G…）",
+                  "zh-Hant": "大數（k、M、G…）"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "none",
+              "ratio",
+              "bytes",
+              "seconds",
+              "short"
+            ]
+          },
+          "unit": {
+            "title": "Unit",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Unit",
+                "es": "Unidad",
+                "de": "Einheit",
+                "zh-Hans": "单位",
+                "zh-Hant": "單位"
+              },
+              "placeholder": "req/s"
+            },
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Before the value",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Before the value",
+                "es": "Antes del valor",
+                "de": "Vor dem Wert",
+                "zh-Hans": "数值前缀",
+                "zh-Hant": "數值前綴"
+              },
+              "advanced": true,
+              "placeholder": "$"
+            },
+            "type": "string"
+          },
+          "decimals": {
+            "title": "Decimals",
+            "description": "-1: automatic, fewer as the number grows.",
+            "default": -1,
+            "x-ui": {
+              "label": {
+                "en": "Decimals",
+                "es": "Decimales",
+                "de": "Nachkommastellen",
+                "zh-Hans": "小数位数",
+                "zh-Hant": "小數位數"
+              },
+              "help": {
+                "en": "-1: automatic, fewer as the number grows.",
+                "es": "-1: automático, menos cuanto mayor es el número.",
+                "de": "-1: automatisch, weniger, je größer die Zahl.",
+                "zh-Hans": "-1：自动，数值越大位数越少。",
+                "zh-Hant": "-1：自動，數值越大位數越少。"
+              }
+            },
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 6
+          },
+          "thresholds": {
+            "title": "Colours by value",
+            "description": "The first that holds wins: >= 0.9, > 30, < 1, = 0, != 1, or a bare number (meaning >=). Compared with the value as the query returns it, before the scale (0.25 for 25%, 0.5 for 500 ms).",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Colours by value",
+                "es": "Colores según el valor",
+                "de": "Farben nach Wert",
+                "zh-Hans": "按数值变色",
+                "zh-Hant": "依數值變色"
+              },
+              "help": {
+                "en": "The first that holds wins: >= 0.9, > 30, < 1, = 0, != 1, or a bare number (meaning >=). Compared with the value as the query returns it, before the scale (0.25 for 25%, 0.5 for 500 ms).",
+                "es": "Gana la primera que se cumple: >= 0.9, > 30, < 1, = 0, != 1, o un número solo (es >=). Se compara con el valor tal como lo devuelve la consulta, antes de la escala (0.25 para 25 %, 0.5 para 500 ms).",
+                "de": "Die erste zutreffende gilt: >= 0.9, > 30, < 1, = 0, != 1 oder eine bloße Zahl (bedeutet >=). Verglichen wird der Wert, wie die Abfrage ihn liefert, vor der Skala (0.25 für 25 %, 0.5 für 500 ms).",
+                "zh-Hans": "第一个成立的条件生效：>= 0.9、> 30、< 1、= 0、!= 1，或单独一个数字（表示 >=）。比较的是查询返回的原始值，换算之前（25% 写 0.25，500 ms 写 0.5）。",
+                "zh-Hant": "第一個成立的條件生效：>= 0.9、> 30、< 1、= 0、!= 1，或單獨一個數字（表示 >=）。比較的是查詢傳回的原始值，換算之前（25% 寫 0.25，500 ms 寫 0.5）。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": {
+                "when": "",
+                "tone": "warn"
+              },
+              "x-ui": {},
+              "type": "object",
+              "properties": {
+                "when": {
+                  "title": "When",
+                  "default": "",
+                  "x-ui": {
+                    "label": {
+                      "en": "When",
+                      "es": "Cuando",
+                      "de": "Wenn",
+                      "zh-Hans": "条件",
+                      "zh-Hant": "條件"
+                    },
+                    "placeholder": ">= 0.9"
+                  },
+                  "type": "string"
+                },
+                "tone": {
+                  "title": "Colour",
+                  "default": "warn",
+                  "x-ui": {
+                    "label": {
+                      "en": "Colour",
+                      "es": "Color",
+                      "de": "Farbe",
+                      "zh-Hans": "颜色",
+                      "zh-Hant": "顏色"
+                    },
+                    "labels": {
+                      "ok": {
+                        "en": "Green (fine)",
+                        "es": "Verde (bien)",
+                        "de": "Grün (gut)",
+                        "zh-Hans": "绿色（正常）",
+                        "zh-Hant": "綠色（正常）"
+                      },
+                      "info": {
+                        "en": "Blue (note)",
+                        "es": "Azul (aviso)",
+                        "de": "Blau (Hinweis)",
+                        "zh-Hans": "蓝色（提示）",
+                        "zh-Hant": "藍色（提示）"
+                      },
+                      "warn": {
+                        "en": "Amber (watch)",
+                        "es": "Ámbar (ojo)",
+                        "de": "Bernstein (aufpassen)",
+                        "zh-Hans": "琥珀色（注意）",
+                        "zh-Hant": "琥珀色（注意）"
+                      },
+                      "alert": {
+                        "en": "Red (needs you)",
+                        "es": "Rojo (te necesita)",
+                        "de": "Rot (braucht dich)",
+                        "zh-Hans": "红色（需要处理）",
+                        "zh-Hant": "紅色（需要處理）"
+                      },
+                      "accent": {
+                        "en": "Accent",
+                        "es": "Acento",
+                        "de": "Akzent",
+                        "zh-Hans": "强调色",
+                        "zh-Hant": "強調色"
+                      },
+                      "dim": {
+                        "en": "Dim",
+                        "es": "Tenue",
+                        "de": "Gedämpft",
+                        "zh-Hans": "暗淡",
+                        "zh-Hant": "淡色"
+                      }
+                    }
+                  },
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "info",
+                    "warn",
+                    "alert",
+                    "accent",
+                    "dim"
+                  ]
+                }
+              }
+            },
+            "maxItems": 8
+          },
+          "historyMs": {
+            "title": "The last",
+            "description": "How much the chart covers. A longer one asks more of the server.",
+            "default": 3600000,
+            "x-ui": {
+              "label": {
+                "en": "The last",
+                "es": "Las últimas",
+                "de": "Die letzten",
+                "zh-Hans": "时间范围：最近",
+                "zh-Hant": "時間範圍：最近"
+              },
+              "help": {
+                "en": "How much the chart covers. A longer one asks more of the server.",
+                "es": "Cuánto abarca la gráfica. Cuanto más larga, más le pide al servidor.",
+                "de": "Wie viel das Diagramm zeigt. Je länger, desto mehr verlangt es dem Server ab.",
+                "zh-Hans": "图表覆盖的时长。越长，服务器负担越大。",
+                "zh-Hant": "圖表涵蓋的時長。越長，伺服器負擔越大。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 300000,
+            "maximum": 604800000
+          },
+          "maxSeries": {
+            "title": "Most series",
+            "description": "The first ones by name; the rest are counted. Aggregate the query (sum by…) to choose them.",
+            "default": 6,
+            "x-ui": {
+              "label": {
+                "en": "Most series",
+                "es": "Máximo de series",
+                "de": "Höchstens Reihen",
+                "zh-Hans": "最多序列数",
+                "zh-Hant": "最多序列數"
+              },
+              "help": {
+                "en": "The first ones by name; the rest are counted. Aggregate the query (sum by…) to choose them.",
+                "es": "Las primeras por nombre; el resto se cuentan. Agrega la consulta (sum by…) para elegirlas.",
+                "de": "Die ersten nach Name; der Rest wird gezählt. Aggregiere die Abfrage (sum by…), um sie auszuwählen.",
+                "zh-Hans": "按名称取前几个，其余只计数。可聚合查询（sum by…）来选择。",
+                "zh-Hant": "依名稱取前幾個，其餘只計數。可彙總查詢（sum by…）來選擇。"
+              }
+            },
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "showLegend": {
+            "title": "Show the names and values",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Show the names and values",
+                "es": "Mostrar los nombres y valores",
+                "de": "Namen und Werte zeigen",
+                "zh-Hans": "显示名称和数值",
+                "zh-Hant": "顯示名稱和數值"
+              }
+            },
+            "type": "boolean"
+          },
+          "showZero": {
+            "title": "Start the axis at zero",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Start the axis at zero",
+                "es": "Empezar el eje en cero",
+                "de": "Achse bei null beginnen",
+                "zh-Hans": "纵轴从零开始",
+                "zh-Hant": "縱軸從零開始"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/chart.png",
+      "animated": false,
+      "urgent": true
+    },
+    {
+      "type": "metrics/lights",
+      "name": {
+        "en": "Traffic lights",
+        "es": "Semáforo",
+        "de": "Ampel",
+        "zh-Hans": "红绿灯",
+        "zh-Hant": "紅綠燈"
+      },
+      "description": {
+        "en": "A light per series of a PromQL query, green unless your thresholds say amber or red: targets up or down, error ratio per service, a queue per consumer. With many, the ones that need a look go first.",
+        "es": "Una luz por serie de una consulta PromQL, verde salvo que tus umbrales digan ámbar o rojo: destinos arriba o caídos, ratio de errores por servicio, una cola por consumidor. Si hay muchas, primero las que hay que mirar.",
+        "de": "Ein Licht pro Reihe einer PromQL-Abfrage, grün, außer deine Schwellen sagen gelb oder rot: Ziele erreichbar oder nicht, Fehlerquote pro Dienst, eine Warteschlange pro Consumer. Bei vielen zuerst die, die Aufmerksamkeit brauchen.",
+        "zh-Hans": "PromQL 查询的每个序列一盏灯，除非阈值判定为琥珀色或红色，否则为绿色：目标在线与否、各服务错误率、各消费者的队列。数量多时，需要关注的排在前面。",
+        "zh-Hant": "PromQL 查詢的每個序列一盞燈，除非門檻判定為琥珀色或紅色，否則為綠色：目標是否在線、各服務錯誤率、各消費者的佇列。數量多時，需要關注的排在前面。"
+      },
+      "icon": "traffic-cone",
+      "category": "dev",
+      "tags": [
+        "prometheus",
+        "promql",
+        "metrics",
+        "monitoring",
+        "status"
+      ],
+      "size": {
+        "min": {
+          "w": 120,
+          "h": 60
+        },
+        "preferred": {
+          "w": 320,
+          "h": 220
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "metrics/prometheus"
+      ],
+      "options": {
+        "default": {
+          "query": "",
+          "legend": "",
+          "label": "",
+          "scale": "none",
+          "unit": "",
+          "prefix": "",
+          "decimals": -1,
+          "thresholds": [
+            {
+              "when": "= 0",
+              "tone": "alert"
+            }
+          ],
+          "showValues": true,
+          "hideOk": false,
+          "rows": 0
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "PromQL query",
+            "description": "Asked to the Prometheus of the widget's profile at every refresh. An expensive one: give the tile a longer refresh interval.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "PromQL query",
+                "es": "Consulta PromQL",
+                "de": "PromQL-Abfrage",
+                "zh-Hans": "PromQL 查询",
+                "zh-Hant": "PromQL 查詢"
+              },
+              "help": {
+                "en": "Asked to the Prometheus of the widget's profile at every refresh. An expensive one: give the tile a longer refresh interval.",
+                "es": "Se pregunta al Prometheus del perfil del widget en cada refresco. Si es cara, dale a la tesela un intervalo de refresco más largo.",
+                "de": "Wird bei jeder Aktualisierung an den Prometheus des Widget-Profils gestellt. Ist sie teuer, gib der Kachel ein längeres Aktualisierungsintervall.",
+                "zh-Hans": "每次刷新时发送给小组件所选配置的 Prometheus。开销大的查询请给格子设置更长的刷新间隔。",
+                "zh-Hant": "每次重新整理時傳送給小工具所選設定檔的 Prometheus。耗時的查詢請為方格設定較長的重新整理間隔。"
+              },
+              "multiline": true,
+              "placeholder": "up{job=\"api\"}"
+            },
+            "type": "string"
+          },
+          "legend": {
+            "title": "Series names",
+            "description": "Labels in double braces, as Grafana's legend: {{instance}}, {{job}} · {{code}}. Empty: the labels that tell the series apart.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Series names",
+                "es": "Nombres de las series",
+                "de": "Namen der Reihen",
+                "zh-Hans": "序列名称",
+                "zh-Hant": "序列名稱"
+              },
+              "help": {
+                "en": "Labels in double braces, as Grafana's legend: {{instance}}, {{job}} · {{code}}. Empty: the labels that tell the series apart.",
+                "es": "Etiquetas entre dobles llaves, como la leyenda de Grafana: {{instance}}, {{job}} · {{code}}. Vacío: las etiquetas que distinguen las series.",
+                "de": "Labels in doppelten geschweiften Klammern, wie Grafanas Legende: {{instance}}, {{job}} · {{code}}. Leer: die Labels, die die Reihen unterscheiden.",
+                "zh-Hans": "用双大括号写标签，与 Grafana 的图例相同：{{instance}}、{{job}} · {{code}}。留空：区分各序列的标签。",
+                "zh-Hant": "用雙大括號寫標籤，與 Grafana 的圖例相同：{{instance}}、{{job}} · {{code}}。留空：區分各序列的標籤。"
+              },
+              "placeholder": "{{instance}}"
+            },
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "description": "The name of a single light, when the query returns one series.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Label",
+                "es": "Etiqueta",
+                "de": "Beschriftung",
+                "zh-Hans": "标签",
+                "zh-Hant": "標籤"
+              },
+              "help": {
+                "en": "The name of a single light, when the query returns one series.",
+                "es": "El nombre de una luz sola, cuando la consulta devuelve una serie.",
+                "de": "Der Name eines einzelnen Lichts, wenn die Abfrage eine Reihe liefert.",
+                "zh-Hans": "查询只返回一个序列时，这盏灯的名称。",
+                "zh-Hant": "查詢只傳回一個序列時，這盞燈的名稱。"
+              },
+              "placeholder": "Checkout"
+            },
+            "type": "string"
+          },
+          "scale": {
+            "title": "Scale",
+            "description": "Prometheus counts in base units: seconds, bytes, ratios. The unit below is written after the scale's (MiB + /s → MiB/s).",
+            "default": "none",
+            "x-ui": {
+              "label": {
+                "en": "Scale",
+                "es": "Escala",
+                "de": "Skala",
+                "zh-Hans": "换算",
+                "zh-Hant": "換算"
+              },
+              "help": {
+                "en": "Prometheus counts in base units: seconds, bytes, ratios. The unit below is written after the scale's (MiB + /s → MiB/s).",
+                "es": "Prometheus cuenta en unidades base: segundos, bytes, proporciones. La unidad de abajo va detrás de la de la escala (MiB + /s → MiB/s).",
+                "de": "Prometheus zählt in Basiseinheiten: Sekunden, Bytes, Anteile. Die Einheit unten folgt der der Skala (MiB + /s → MiB/s).",
+                "zh-Hans": "Prometheus 使用基本单位：秒、字节、比例。下方的单位写在换算单位之后（MiB + /s → MiB/s）。",
+                "zh-Hant": "Prometheus 使用基本單位：秒、位元組、比例。下方的單位寫在換算單位之後（MiB + /s → MiB/s）。"
+              },
+              "labels": {
+                "none": {
+                  "en": "As it comes",
+                  "es": "Tal cual",
+                  "de": "Wie geliefert",
+                  "zh-Hans": "原样",
+                  "zh-Hant": "原樣"
+                },
+                "ratio": {
+                  "en": "Ratio as % (0.42 → 42%)",
+                  "es": "Proporción en % (0,42 → 42 %)",
+                  "de": "Anteil in % (0,42 → 42 %)",
+                  "zh-Hans": "比例转为 %（0.42 → 42%）",
+                  "zh-Hant": "比例轉為 %（0.42 → 42%）"
+                },
+                "bytes": {
+                  "en": "Bytes (KiB, MiB, GiB…)",
+                  "es": "Bytes (KiB, MiB, GiB…)",
+                  "de": "Bytes (KiB, MiB, GiB…)",
+                  "zh-Hans": "字节（KiB、MiB、GiB…）",
+                  "zh-Hant": "位元組（KiB、MiB、GiB…）"
+                },
+                "seconds": {
+                  "en": "Seconds (ms, s, min, h…)",
+                  "es": "Segundos (ms, s, min, h…)",
+                  "de": "Sekunden (ms, s, min, h…)",
+                  "zh-Hans": "秒（ms、s、min、h…）",
+                  "zh-Hant": "秒（ms、s、min、h…）"
+                },
+                "short": {
+                  "en": "Big numbers (k, M, G…)",
+                  "es": "Números grandes (k, M, G…)",
+                  "de": "Große Zahlen (k, M, G…)",
+                  "zh-Hans": "大数（k、M、G…）",
+                  "zh-Hant": "大數（k、M、G…）"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "none",
+              "ratio",
+              "bytes",
+              "seconds",
+              "short"
+            ]
+          },
+          "unit": {
+            "title": "Unit",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Unit",
+                "es": "Unidad",
+                "de": "Einheit",
+                "zh-Hans": "单位",
+                "zh-Hant": "單位"
+              },
+              "placeholder": "req/s"
+            },
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Before the value",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Before the value",
+                "es": "Antes del valor",
+                "de": "Vor dem Wert",
+                "zh-Hans": "数值前缀",
+                "zh-Hant": "數值前綴"
+              },
+              "advanced": true,
+              "placeholder": "$"
+            },
+            "type": "string"
+          },
+          "decimals": {
+            "title": "Decimals",
+            "description": "-1: automatic, fewer as the number grows.",
+            "default": -1,
+            "x-ui": {
+              "label": {
+                "en": "Decimals",
+                "es": "Decimales",
+                "de": "Nachkommastellen",
+                "zh-Hans": "小数位数",
+                "zh-Hant": "小數位數"
+              },
+              "help": {
+                "en": "-1: automatic, fewer as the number grows.",
+                "es": "-1: automático, menos cuanto mayor es el número.",
+                "de": "-1: automatisch, weniger, je größer die Zahl.",
+                "zh-Hans": "-1：自动，数值越大位数越少。",
+                "zh-Hant": "-1：自動，數值越大位數越少。"
+              }
+            },
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 6
+          },
+          "thresholds": {
+            "title": "Colours by value",
+            "description": "The first that holds wins: >= 0.9, > 30, < 1, = 0, != 1, or a bare number (meaning >=). Compared with the value as the query returns it, before the scale (0.25 for 25%, 0.5 for 500 ms).",
+            "default": [
+              {
+                "when": "= 0",
+                "tone": "alert"
+              }
+            ],
+            "x-ui": {
+              "label": {
+                "en": "Colours by value",
+                "es": "Colores según el valor",
+                "de": "Farben nach Wert",
+                "zh-Hans": "按数值变色",
+                "zh-Hant": "依數值變色"
+              },
+              "help": {
+                "en": "The first that holds wins: >= 0.9, > 30, < 1, = 0, != 1, or a bare number (meaning >=). Compared with the value as the query returns it, before the scale (0.25 for 25%, 0.5 for 500 ms).",
+                "es": "Gana la primera que se cumple: >= 0.9, > 30, < 1, = 0, != 1, o un número solo (es >=). Se compara con el valor tal como lo devuelve la consulta, antes de la escala (0.25 para 25 %, 0.5 para 500 ms).",
+                "de": "Die erste zutreffende gilt: >= 0.9, > 30, < 1, = 0, != 1 oder eine bloße Zahl (bedeutet >=). Verglichen wird der Wert, wie die Abfrage ihn liefert, vor der Skala (0.25 für 25 %, 0.5 für 500 ms).",
+                "zh-Hans": "第一个成立的条件生效：>= 0.9、> 30、< 1、= 0、!= 1，或单独一个数字（表示 >=）。比较的是查询返回的原始值，换算之前（25% 写 0.25，500 ms 写 0.5）。",
+                "zh-Hant": "第一個成立的條件生效：>= 0.9、> 30、< 1、= 0、!= 1，或單獨一個數字（表示 >=）。比較的是查詢傳回的原始值，換算之前（25% 寫 0.25，500 ms 寫 0.5）。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": {
+                "when": "",
+                "tone": "warn"
+              },
+              "x-ui": {},
+              "type": "object",
+              "properties": {
+                "when": {
+                  "title": "When",
+                  "default": "",
+                  "x-ui": {
+                    "label": {
+                      "en": "When",
+                      "es": "Cuando",
+                      "de": "Wenn",
+                      "zh-Hans": "条件",
+                      "zh-Hant": "條件"
+                    },
+                    "placeholder": ">= 0.9"
+                  },
+                  "type": "string"
+                },
+                "tone": {
+                  "title": "Colour",
+                  "default": "warn",
+                  "x-ui": {
+                    "label": {
+                      "en": "Colour",
+                      "es": "Color",
+                      "de": "Farbe",
+                      "zh-Hans": "颜色",
+                      "zh-Hant": "顏色"
+                    },
+                    "labels": {
+                      "ok": {
+                        "en": "Green (fine)",
+                        "es": "Verde (bien)",
+                        "de": "Grün (gut)",
+                        "zh-Hans": "绿色（正常）",
+                        "zh-Hant": "綠色（正常）"
+                      },
+                      "info": {
+                        "en": "Blue (note)",
+                        "es": "Azul (aviso)",
+                        "de": "Blau (Hinweis)",
+                        "zh-Hans": "蓝色（提示）",
+                        "zh-Hant": "藍色（提示）"
+                      },
+                      "warn": {
+                        "en": "Amber (watch)",
+                        "es": "Ámbar (ojo)",
+                        "de": "Bernstein (aufpassen)",
+                        "zh-Hans": "琥珀色（注意）",
+                        "zh-Hant": "琥珀色（注意）"
+                      },
+                      "alert": {
+                        "en": "Red (needs you)",
+                        "es": "Rojo (te necesita)",
+                        "de": "Rot (braucht dich)",
+                        "zh-Hans": "红色（需要处理）",
+                        "zh-Hant": "紅色（需要處理）"
+                      },
+                      "accent": {
+                        "en": "Accent",
+                        "es": "Acento",
+                        "de": "Akzent",
+                        "zh-Hans": "强调色",
+                        "zh-Hant": "強調色"
+                      },
+                      "dim": {
+                        "en": "Dim",
+                        "es": "Tenue",
+                        "de": "Gedämpft",
+                        "zh-Hans": "暗淡",
+                        "zh-Hant": "淡色"
+                      }
+                    }
+                  },
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "info",
+                    "warn",
+                    "alert",
+                    "accent",
+                    "dim"
+                  ]
+                }
+              }
+            },
+            "maxItems": 8
+          },
+          "showValues": {
+            "title": "Show the values",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Show the values",
+                "es": "Mostrar los valores",
+                "de": "Werte zeigen",
+                "zh-Hans": "显示数值",
+                "zh-Hant": "顯示數值"
+              }
+            },
+            "type": "boolean"
+          },
+          "hideOk": {
+            "title": "Hide the green ones",
+            "description": "For many series: only what needs a look.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Hide the green ones",
+                "es": "Ocultar las verdes",
+                "de": "Grüne ausblenden",
+                "zh-Hans": "隐藏绿灯",
+                "zh-Hant": "隱藏綠燈"
+              },
+              "help": {
+                "en": "For many series: only what needs a look.",
+                "es": "Para muchas series: solo lo que hay que mirar.",
+                "de": "Für viele Reihen: nur, was Aufmerksamkeit braucht.",
+                "zh-Hans": "序列很多时：只显示需要关注的。",
+                "zh-Hant": "序列很多時：只顯示需要關注的。"
+              }
+            },
+            "type": "boolean"
+          },
+          "rows": {
+            "title": "Rows",
+            "description": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Rows",
+                "es": "Filas",
+                "de": "Zeilen",
+                "zh-Hant": "列數",
+                "zh-Hans": "行数"
+              },
+              "help": {
+                "en": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
+                "es": "0 = las que quepan. Con un número se ven esas, en filas de un tamaño legible (menos si la tesela no da para ellas); el resto se cuenta en «+N más».",
+                "de": "0 = so viele, wie passen. Eine Zahl zeigt so viele, in Zeilen lesbarer Größe (weniger, wenn die Kachel dafür zu klein ist); der Rest wird als „+N weitere“ gezählt.",
+                "zh-Hant": "0 = 盡量放滿。填數字則顯示該數量，並以易讀的大小排列（方格太小時會減少）；其餘的計入「還有 N 個」。",
+                "zh-Hans": "0 = 尽量放满。填数字则显示该数量，并以易读的大小排列（格子太小时会减少）；其余的计入“还有 N 个”。"
+              }
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          }
+        }
+      },
+      "screenshot": "docs/lights.png",
+      "animated": false,
+      "urgent": true
+    },
+    {
+      "type": "metrics/alerts",
+      "name": {
+        "en": "Alerts",
+        "es": "Alertas",
+        "de": "Alarme",
+        "zh-Hans": "警报",
+        "zh-Hant": "警報"
+      },
+      "description": {
+        "en": "The alerts firing on Alertmanager, critical first: what, where and for how long. The critical ones also go full screen (Kiosko 0.2.7 and later), once each.",
+        "es": "Las alertas activas de Alertmanager, primero las críticas: qué, dónde y desde hace cuánto. Las críticas además salen a pantalla completa (Kiosko 0.2.7 y posteriores), una vez cada una.",
+        "de": "Die feuernden Alarme von Alertmanager, kritische zuerst: was, wo und seit wann. Die kritischen erscheinen außerdem im Vollbild (Kiosko 0.2.7 und neuer), jeder einmal.",
+        "zh-Hans": "Alertmanager 上正在触发的警报，严重的排在前面：什么、在哪、持续多久。严重警报还会全屏提醒（Kiosko 0.2.7 及以上），每条一次。",
+        "zh-Hant": "Alertmanager 上正在觸發的警報，嚴重的排在前面：什麼、在哪、持續多久。嚴重警報還會全螢幕提醒（Kiosko 0.2.7 以上），每則一次。"
+      },
+      "icon": "siren",
+      "category": "dev",
+      "tags": [
+        "alertmanager",
+        "prometheus",
+        "alerts",
+        "monitoring",
+        "on-call"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 60
+        },
+        "preferred": {
+          "w": 480,
+          "h": 240
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "metrics/alertmanager"
+      ],
+      "options": {
+        "default": {
+          "alerts": [],
+          "rows": 0,
+          "layout": "auto"
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "title": "Alert names",
+            "description": "Empty: all. Names or patterns, comma-separated: * matches anything, a leading ! leaves out (web, acme/*, !*-old).",
+            "default": [],
+            "x-ui": {
+              "label": {
+                "en": "Alert names",
+                "es": "Nombres de alerta",
+                "de": "Alarmnamen",
+                "zh-Hans": "警报名称",
+                "zh-Hant": "警報名稱"
+              },
+              "help": {
+                "en": "Empty: all. Names or patterns, comma-separated: * matches anything, a leading ! leaves out (web, acme/*, !*-old).",
+                "es": "Vacío: todos. Nombres o patrones separados por comas: * vale por cualquier cosa y un ! delante excluye (web, acme/*, !*-old).",
+                "de": "Leer: alle. Namen oder Muster, durch Kommas getrennt: * steht für alles, ein ! davor schließt aus (web, acme/*, !*-old).",
+                "zh-Hant": "留空：全部。填入名稱或模式，以逗號分隔：* 代表任意字元，開頭加 ! 則排除（web, acme/*, !*-old）。",
+                "zh-Hans": "留空：全部。填写名称或模式，用逗号分隔：* 匹配任意内容，开头加 ! 表示排除（web, acme/*, !*-old）。"
+              },
+              "widget": "filter",
+              "choices": {
+                "source": "metrics/alertmanager",
+                "list": "alertnames"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "name, group/*, !old-*",
+                "choices": {
+                  "source": "metrics/alertmanager",
+                  "list": "alertnames"
+                }
+              },
+              "type": "string"
+            },
+            "x-filter": true
+          },
+          "rows": {
+            "title": "Rows",
+            "description": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Rows",
+                "es": "Filas",
+                "de": "Zeilen",
+                "zh-Hant": "列數",
+                "zh-Hans": "行数"
+              },
+              "help": {
+                "en": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
+                "es": "0 = las que quepan. Con un número se ven esas, en filas de un tamaño legible (menos si la tesela no da para ellas); el resto se cuenta en «+N más».",
+                "de": "0 = so viele, wie passen. Eine Zahl zeigt so viele, in Zeilen lesbarer Größe (weniger, wenn die Kachel dafür zu klein ist); der Rest wird als „+N weitere“ gezählt.",
+                "zh-Hant": "0 = 盡量放滿。填數字則顯示該數量，並以易讀的大小排列（方格太小時會減少）；其餘的計入「還有 N 個」。",
+                "zh-Hans": "0 = 尽量放满。填数字则显示该数量，并以易读的大小排列（格子太小时会减少）；其余的计入“还有 N 个”。"
+              }
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "layout": {
+            "title": "Row layout",
+            "description": "Automatic: the widget picks by the tile's shape.",
+            "default": "auto",
+            "x-ui": {
+              "label": {
+                "en": "Row layout",
+                "es": "Formato de fila",
+                "de": "Zeilenlayout",
+                "zh-Hant": "列版面",
+                "zh-Hans": "行布局"
+              },
+              "help": {
+                "en": "Automatic: the widget picks by the tile's shape.",
+                "es": "Automático: el widget elige según la forma de la tesela.",
+                "de": "Automatisch: Das Widget wählt nach der Form der Kachel.",
+                "zh-Hant": "自動：小工具依方格形狀選擇。",
+                "zh-Hans": "自动：小组件根据格子形状选择。"
+              },
+              "labels": {
+                "auto": {
+                  "en": "Automatic",
+                  "es": "Automático",
+                  "de": "Automatisch",
+                  "zh-Hant": "自動",
+                  "zh-Hans": "自动"
+                },
+                "one-line": {
+                  "en": "One line",
+                  "es": "Una línea",
+                  "de": "Eine Zeile",
+                  "zh-Hant": "單行",
+                  "zh-Hans": "单行"
+                },
+                "detailed": {
+                  "en": "Detailed",
+                  "es": "Detallado",
+                  "de": "Ausführlich",
+                  "zh-Hant": "詳細",
+                  "zh-Hans": "详细"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "auto",
+              "one-line",
+              "detailed"
+            ]
+          }
+        }
+      },
+      "screenshot": "docs/alerts.png",
+      "animated": false,
+      "urgent": true
+    },
+    {
+      "type": "metrics/panel",
+      "name": {
+        "en": "Grafana panel",
+        "es": "Panel de Grafana",
+        "de": "Grafana-Panel",
+        "zh-Hans": "Grafana 面板",
+        "zh-Hant": "Grafana 面板"
+      },
+      "description": {
+        "en": "A Grafana panel as Grafana draws it, through its render API, fitted into the tile. Needs Grafana's image renderer and a read-only token.",
+        "es": "Un panel de Grafana tal como lo dibuja Grafana, con su API de render, ajustado a la tesela. Necesita el renderizador de imágenes de Grafana y un token de solo lectura.",
+        "de": "Ein Grafana-Panel, wie Grafana es zeichnet, über seine Render-API, in die Kachel eingepasst. Braucht Grafanas Bild-Renderer und ein Nur-Lese-Token.",
+        "zh-Hans": "通过 Grafana 的渲染 API 按原样绘制的 Grafana 面板，适配格子大小。需要 Grafana 图像渲染器和只读令牌。",
+        "zh-Hant": "透過 Grafana 的算繪 API 依原樣繪製的 Grafana 面板，配合方格大小。需要 Grafana 影像算繪器與唯讀權杖。"
+      },
+      "icon": "layout-dashboard",
+      "category": "dev",
+      "tags": [
+        "grafana",
+        "dashboard",
+        "metrics",
+        "monitoring"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 100
+        },
+        "preferred": {
+          "w": 480,
+          "h": 300
+        }
+      },
+      "chrome": "bare",
+      "sources": [
+        "metrics/grafana"
+      ],
+      "options": {
+        "default": {
+          "link": "",
+          "width": 480,
+          "height": 300,
+          "historyMs": 0,
+          "theme": "dark"
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "link": {
+            "title": "Panel link",
+            "description": "In Grafana, the panel's menu → Share → Link, or its address while viewing it alone. Its dashboard, panel, variables and time range are used; the picture is asked to the Grafana of the widget's profile, never to the host in the link.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Panel link",
+                "es": "Enlace del panel",
+                "de": "Link zum Panel",
+                "zh-Hans": "面板链接",
+                "zh-Hant": "面板連結"
+              },
+              "help": {
+                "en": "In Grafana, the panel's menu → Share → Link, or its address while viewing it alone. Its dashboard, panel, variables and time range are used; the picture is asked to the Grafana of the widget's profile, never to the host in the link.",
+                "es": "En Grafana, el menú del panel → Compartir → Enlace, o su dirección mientras lo ves solo. Se usan su dashboard, panel, variables y rango de tiempo; la imagen se pide a la Grafana del perfil del widget, nunca al host del enlace.",
+                "de": "In Grafana das Menü des Panels → Teilen → Link, oder seine Adresse, während du es allein ansiehst. Dashboard, Panel, Variablen und Zeitraum werden übernommen; das Bild wird beim Grafana des Widget-Profils angefragt, nie beim Host im Link.",
+                "zh-Hans": "在 Grafana 中，面板菜单 → 分享 → 链接，或单独查看面板时的地址。使用其中的仪表板、面板、变量和时间范围；图片总是向小组件所选配置的 Grafana 请求，而不是链接中的主机。",
+                "zh-Hant": "在 Grafana 中，面板選單 → 分享 → 連結，或單獨檢視面板時的位址。使用其中的儀表板、面板、變數與時間範圍；圖片一律向小工具所選設定檔的 Grafana 請求，而非連結中的主機。"
+              },
+              "placeholder": "https://grafana.example.com/d/abc123/api?orgId=1&viewPanel=2"
+            },
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "description": "Grafana draws the panel at this size: give it your tile's, and it fills it (the editor's preview says when they differ). Grafana's renderer draws at least 1000 × 500 unless it is started with BROWSER_MIN_WIDTH and BROWSER_MIN_HEIGHT lower.",
+            "default": 480,
+            "x-ui": {
+              "label": {
+                "en": "Width",
+                "es": "Ancho",
+                "de": "Breite",
+                "zh-Hans": "宽度",
+                "zh-Hant": "寬度"
+              },
+              "help": {
+                "en": "Grafana draws the panel at this size: give it your tile's, and it fills it (the editor's preview says when they differ). Grafana's renderer draws at least 1000 × 500 unless it is started with BROWSER_MIN_WIDTH and BROWSER_MIN_HEIGHT lower.",
+                "es": "Grafana dibuja el panel a este tamaño: dale el de tu tesela y la llena (la vista previa del editor avisa si no coinciden). El renderizador de Grafana dibuja como mínimo 1000 × 500 salvo que se arranque con BROWSER_MIN_WIDTH y BROWSER_MIN_HEIGHT más bajos.",
+                "de": "Grafana zeichnet das Panel in dieser Größe: Gib ihm die deiner Kachel, dann füllt es sie (die Vorschau des Editors sagt, wenn sie abweichen). Grafanas Renderer zeichnet mindestens 1000 × 500, außer er wird mit niedrigeren BROWSER_MIN_WIDTH und BROWSER_MIN_HEIGHT gestartet.",
+                "zh-Hans": "Grafana 按此尺寸绘制面板：填入格子的尺寸即可铺满（编辑器预览会提示尺寸不一致）。Grafana 的渲染器最小绘制 1000 × 500，除非启动时把 BROWSER_MIN_WIDTH 和 BROWSER_MIN_HEIGHT 设得更小。",
+                "zh-Hant": "Grafana 依此尺寸繪製面板：填入方格的尺寸即可填滿（編輯器預覽會提示尺寸不一致）。Grafana 的算繪器最小繪製 1000 × 500，除非啟動時將 BROWSER_MIN_WIDTH 與 BROWSER_MIN_HEIGHT 設得更小。"
+              },
+              "unit": "px"
+            },
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 3000
+          },
+          "height": {
+            "title": "Height",
+            "default": 300,
+            "x-ui": {
+              "label": {
+                "en": "Height",
+                "es": "Alto",
+                "de": "Höhe",
+                "zh-Hans": "高度",
+                "zh-Hant": "高度"
+              },
+              "unit": "px"
+            },
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 3000
+          },
+          "historyMs": {
+            "title": "The last",
+            "description": "0: the link's own time range (or the dashboard's).",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "The last",
+                "es": "Las últimas",
+                "de": "Die letzten",
+                "zh-Hans": "时间范围：最近",
+                "zh-Hant": "時間範圍：最近"
+              },
+              "help": {
+                "en": "0: the link's own time range (or the dashboard's).",
+                "es": "0: el rango de tiempo del enlace (o el del dashboard).",
+                "de": "0: der Zeitraum des Links (oder des Dashboards).",
+                "zh-Hans": "0：使用链接自带的时间范围（或仪表板的）。",
+                "zh-Hant": "0：使用連結本身的時間範圍（或儀表板的）。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7776000000
+          },
+          "theme": {
+            "title": "Grafana's theme",
+            "default": "dark",
+            "x-ui": {
+              "label": {
+                "en": "Grafana's theme",
+                "es": "Tema de Grafana",
+                "de": "Grafana-Design",
+                "zh-Hans": "Grafana 主题",
+                "zh-Hant": "Grafana 主題"
+              },
+              "labels": {
+                "dark": {
+                  "en": "Dark",
+                  "es": "Oscuro",
+                  "de": "Dunkel",
+                  "zh-Hans": "深色",
+                  "zh-Hant": "深色"
+                },
+                "light": {
+                  "en": "Light",
+                  "es": "Claro",
+                  "de": "Hell",
+                  "zh-Hans": "浅色",
+                  "zh-Hant": "淺色"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "dark",
+              "light"
+            ]
+          }
+        }
+      },
+      "screenshot": "docs/panel.png",
+      "animated": false,
+      "urgent": false
+    }
+  ],
+  "sources": [
+    {
+      "type": "metrics/prometheus",
+      "name": {
+        "en": "Prometheus",
+        "es": "Prometheus",
+        "de": "Prometheus",
+        "zh-Hans": "Prometheus",
+        "zh-Hant": "Prometheus"
+      },
+      "description": {
+        "en": "A Prometheus (or VictoriaMetrics, Thanos, Mimir, Cortex) the metric widgets ask their queries to. Add a profile for each server.",
+        "es": "Un Prometheus (o VictoriaMetrics, Thanos, Mimir, Cortex) al que los widgets de métricas hacen sus consultas. Añade un perfil por servidor.",
+        "de": "Ein Prometheus (oder VictoriaMetrics, Thanos, Mimir, Cortex), den die Metrik-Widgets abfragen. Lege für jeden Server ein Profil an.",
+        "zh-Hans": "指标小组件向其发送查询的 Prometheus（或 VictoriaMetrics、Thanos、Mimir、Cortex）。每台服务器添加一个配置。",
+        "zh-Hant": "指標小工具向其傳送查詢的 Prometheus（或 VictoriaMetrics、Thanos、Mimir、Cortex）。每台伺服器新增一個設定檔。"
+      },
+      "polled": true,
+      "intervalMs": 300000,
+      "profiles": true,
+      "options": {
+        "default": {
+          "url": "",
+          "token": "",
+          "user": "",
+          "password": "",
+          "tenant": ""
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "url": {
+            "title": "Address",
+            "description": "Of Prometheus, or of anything that answers its API: VictoriaMetrics (http://victoria:8428), Thanos Query, Mimir or Cortex (with their /prometheus path).",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Address",
+                "es": "Dirección",
+                "de": "Adresse",
+                "zh-Hans": "地址",
+                "zh-Hant": "位址"
+              },
+              "help": {
+                "en": "Of Prometheus, or of anything that answers its API: VictoriaMetrics (http://victoria:8428), Thanos Query, Mimir or Cortex (with their /prometheus path).",
+                "es": "De Prometheus, o de cualquier cosa que responda su API: VictoriaMetrics (http://victoria:8428), Thanos Query, Mimir o Cortex (con su ruta /prometheus).",
+                "de": "Von Prometheus oder allem, was seine API spricht: VictoriaMetrics (http://victoria:8428), Thanos Query, Mimir oder Cortex (mit ihrem Pfad /prometheus).",
+                "zh-Hans": "Prometheus 的地址，或任何兼容其 API 的服务：VictoriaMetrics（http://victoria:8428）、Thanos Query、Mimir 或 Cortex（加上它们的 /prometheus 路径）。",
+                "zh-Hant": "Prometheus 的位址，或任何相容其 API 的服務：VictoriaMetrics（http://victoria:8428）、Thanos Query、Mimir 或 Cortex（加上它們的 /prometheus 路徑）。"
+              },
+              "placeholder": "http://prometheus:9090",
+              "format": "url"
+            },
+            "x-risk": "network",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "description": "Sent as Authorization: Bearer, for a server behind a proxy that asks for one (Grafana Cloud, vmauth, an OAuth proxy). Empty: none. Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Token",
+                "es": "Token",
+                "de": "Token",
+                "zh-Hans": "令牌",
+                "zh-Hant": "權杖"
+              },
+              "help": {
+                "en": "Sent as Authorization: Bearer, for a server behind a proxy that asks for one (Grafana Cloud, vmauth, an OAuth proxy). Empty: none.",
+                "es": "Se envía como Authorization: Bearer, para un servidor tras un proxy que lo pida (Grafana Cloud, vmauth, un proxy OAuth). Vacío: ninguno.",
+                "de": "Wird als Authorization: Bearer gesendet, für einen Server hinter einem Proxy, der eines verlangt (Grafana Cloud, vmauth, ein OAuth-Proxy). Leer: keines.",
+                "zh-Hans": "以 Authorization: Bearer 发送，用于需要令牌的代理后面的服务器（Grafana Cloud、vmauth、OAuth 代理）。留空：不发送。",
+                "zh-Hant": "以 Authorization: Bearer 傳送，用於需要權杖的代理後面的伺服器（Grafana Cloud、vmauth、OAuth 代理）。留空：不傳送。"
+              },
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          },
+          "user": {
+            "title": "User (basic auth)",
+            "description": "For a server behind a password (a reverse proxy, the server's own web config). With a token, the token is used.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "User (basic auth)",
+                "es": "Usuario (autenticación básica)",
+                "de": "Benutzer (Basic Auth)",
+                "zh-Hans": "用户名（基本认证）",
+                "zh-Hant": "使用者名稱（基本驗證）"
+              },
+              "help": {
+                "en": "For a server behind a password (a reverse proxy, the server's own web config). With a token, the token is used.",
+                "es": "Para un servidor con contraseña (un proxy inverso, la configuración web del propio servidor). Si hay token, se usa el token.",
+                "de": "Für einen Server mit Passwort (ein Reverse-Proxy, die Web-Konfiguration des Servers). Mit Token wird das Token verwendet.",
+                "zh-Hans": "用于有密码保护的服务器（反向代理、服务器自己的 Web 配置）。填了令牌时使用令牌。",
+                "zh-Hant": "用於有密碼保護的伺服器（反向代理、伺服器本身的 Web 設定）。填了權杖時使用權杖。"
+              },
+              "advanced": true
+            },
+            "type": "string"
+          },
+          "password": {
+            "title": "Password (basic auth)",
+            "description": "Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Password (basic auth)",
+                "es": "Contraseña (autenticación básica)",
+                "de": "Passwort (Basic Auth)",
+                "zh-Hans": "密码（基本认证）",
+                "zh-Hant": "密碼（基本驗證）"
+              },
+              "advanced": true,
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant (X-Scope-OrgID)",
+            "description": "Mimir, Cortex and Thanos with several tenants: sent as the X-Scope-OrgID header. Empty: none.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Tenant (X-Scope-OrgID)",
+                "es": "Tenant (X-Scope-OrgID)",
+                "de": "Mandant (X-Scope-OrgID)",
+                "zh-Hans": "租户（X-Scope-OrgID）",
+                "zh-Hant": "租戶（X-Scope-OrgID）"
+              },
+              "help": {
+                "en": "Mimir, Cortex and Thanos with several tenants: sent as the X-Scope-OrgID header. Empty: none.",
+                "es": "Mimir, Cortex y Thanos con varios tenants: se envía en la cabecera X-Scope-OrgID. Vacío: ninguno.",
+                "de": "Mimir, Cortex und Thanos mit mehreren Mandanten: als Header X-Scope-OrgID gesendet. Leer: keiner.",
+                "zh-Hans": "多租户的 Mimir、Cortex 和 Thanos：作为 X-Scope-OrgID 请求头发送。留空：不发送。",
+                "zh-Hant": "多租戶的 Mimir、Cortex 與 Thanos：以 X-Scope-OrgID 標頭傳送。留空：不傳送。"
+              },
+              "advanced": true,
+              "placeholder": "team-a"
+            },
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "type": "metrics/alertmanager",
+      "name": {
+        "en": "Alertmanager",
+        "es": "Alertmanager",
+        "de": "Alertmanager",
+        "zh-Hans": "Alertmanager",
+        "zh-Hant": "Alertmanager"
+      },
+      "description": {
+        "en": "The alerts firing on an Alertmanager, with full-screen alerts for the critical ones. Add a profile for each Alertmanager.",
+        "es": "Las alertas activas de un Alertmanager, con avisos a pantalla completa para las críticas. Añade un perfil por Alertmanager.",
+        "de": "Die feuernden Alarme eines Alertmanagers, mit Vollbild-Warnungen für die kritischen. Lege für jeden Alertmanager ein Profil an.",
+        "zh-Hans": "Alertmanager 上正在触发的警报，严重警报全屏提醒。每个 Alertmanager 添加一个配置。",
+        "zh-Hant": "Alertmanager 上正在觸發的警報，嚴重警報全螢幕提醒。每個 Alertmanager 新增一個設定檔。"
+      },
+      "polled": true,
+      "intervalMs": 30000,
+      "profiles": true,
+      "options": {
+        "default": {
+          "url": "",
+          "token": "",
+          "user": "",
+          "password": "",
+          "tenant": "",
+          "matchers": [
+            "alertname!~\"Watchdog|InfoInhibitor\""
+          ],
+          "includeSilenced": false,
+          "fullScreen": "critical"
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "url": {
+            "title": "Address",
+            "description": "Of Alertmanager (API v2), or of Mimir's or Cortex's (with their /alertmanager path).",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Address",
+                "es": "Dirección",
+                "de": "Adresse",
+                "zh-Hans": "地址",
+                "zh-Hant": "位址"
+              },
+              "help": {
+                "en": "Of Alertmanager (API v2), or of Mimir's or Cortex's (with their /alertmanager path).",
+                "es": "De Alertmanager (API v2), o el de Mimir o Cortex (con su ruta /alertmanager).",
+                "de": "Von Alertmanager (API v2) oder dem von Mimir oder Cortex (mit ihrem Pfad /alertmanager).",
+                "zh-Hans": "Alertmanager（API v2）的地址，或 Mimir、Cortex 的 Alertmanager（加上它们的 /alertmanager 路径）。",
+                "zh-Hant": "Alertmanager（API v2）的位址，或 Mimir、Cortex 的 Alertmanager（加上它們的 /alertmanager 路徑）。"
+              },
+              "placeholder": "http://alertmanager:9093",
+              "format": "url"
+            },
+            "x-risk": "network",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "description": "Sent as Authorization: Bearer, for an Alertmanager behind a proxy that asks for one. Empty: none. Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Token",
+                "es": "Token",
+                "de": "Token",
+                "zh-Hans": "令牌",
+                "zh-Hant": "權杖"
+              },
+              "help": {
+                "en": "Sent as Authorization: Bearer, for an Alertmanager behind a proxy that asks for one. Empty: none.",
+                "es": "Se envía como Authorization: Bearer, para un Alertmanager tras un proxy que lo pida. Vacío: ninguno.",
+                "de": "Wird als Authorization: Bearer gesendet, für einen Alertmanager hinter einem Proxy, der eines verlangt. Leer: keines.",
+                "zh-Hans": "以 Authorization: Bearer 发送，用于需要令牌的代理后面的 Alertmanager。留空：不发送。",
+                "zh-Hant": "以 Authorization: Bearer 傳送，用於需要權杖的代理後面的 Alertmanager。留空：不傳送。"
+              },
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          },
+          "user": {
+            "title": "User (basic auth)",
+            "description": "For a server behind a password (a reverse proxy, the server's own web config). With a token, the token is used.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "User (basic auth)",
+                "es": "Usuario (autenticación básica)",
+                "de": "Benutzer (Basic Auth)",
+                "zh-Hans": "用户名（基本认证）",
+                "zh-Hant": "使用者名稱（基本驗證）"
+              },
+              "help": {
+                "en": "For a server behind a password (a reverse proxy, the server's own web config). With a token, the token is used.",
+                "es": "Para un servidor con contraseña (un proxy inverso, la configuración web del propio servidor). Si hay token, se usa el token.",
+                "de": "Für einen Server mit Passwort (ein Reverse-Proxy, die Web-Konfiguration des Servers). Mit Token wird das Token verwendet.",
+                "zh-Hans": "用于有密码保护的服务器（反向代理、服务器自己的 Web 配置）。填了令牌时使用令牌。",
+                "zh-Hant": "用於有密碼保護的伺服器（反向代理、伺服器本身的 Web 設定）。填了權杖時使用權杖。"
+              },
+              "advanced": true
+            },
+            "type": "string"
+          },
+          "password": {
+            "title": "Password (basic auth)",
+            "description": "Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Password (basic auth)",
+                "es": "Contraseña (autenticación básica)",
+                "de": "Passwort (Basic Auth)",
+                "zh-Hans": "密码（基本认证）",
+                "zh-Hant": "密碼（基本驗證）"
+              },
+              "advanced": true,
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant (X-Scope-OrgID)",
+            "description": "Mimir, Cortex and Thanos with several tenants: sent as the X-Scope-OrgID header. Empty: none.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Tenant (X-Scope-OrgID)",
+                "es": "Tenant (X-Scope-OrgID)",
+                "de": "Mandant (X-Scope-OrgID)",
+                "zh-Hans": "租户（X-Scope-OrgID）",
+                "zh-Hant": "租戶（X-Scope-OrgID）"
+              },
+              "help": {
+                "en": "Mimir, Cortex and Thanos with several tenants: sent as the X-Scope-OrgID header. Empty: none.",
+                "es": "Mimir, Cortex y Thanos con varios tenants: se envía en la cabecera X-Scope-OrgID. Vacío: ninguno.",
+                "de": "Mimir, Cortex und Thanos mit mehreren Mandanten: als Header X-Scope-OrgID gesendet. Leer: keiner.",
+                "zh-Hans": "多租户的 Mimir、Cortex 和 Thanos：作为 X-Scope-OrgID 请求头发送。留空：不发送。",
+                "zh-Hant": "多租戶的 Mimir、Cortex 與 Thanos：以 X-Scope-OrgID 標頭傳送。留空：不傳送。"
+              },
+              "advanced": true,
+              "placeholder": "team-a"
+            },
+            "type": "string"
+          },
+          "matchers": {
+            "title": "Only alerts matching",
+            "description": "Alertmanager matchers, all of them must hold: team=\"shop\", severity=~\"critical|warning\", env!=\"dev\". The default leaves out Watchdog and InfoInhibitor, which always fire. Empty: every alert.",
+            "default": [
+              "alertname!~\"Watchdog|InfoInhibitor\""
+            ],
+            "x-ui": {
+              "label": {
+                "en": "Only alerts matching",
+                "es": "Solo las alertas que cumplan",
+                "de": "Nur Alarme, die passen auf",
+                "zh-Hans": "只看匹配的警报",
+                "zh-Hant": "只看符合的警報"
+              },
+              "help": {
+                "en": "Alertmanager matchers, all of them must hold: team=\"shop\", severity=~\"critical|warning\", env!=\"dev\". The default leaves out Watchdog and InfoInhibitor, which always fire. Empty: every alert.",
+                "es": "Matchers de Alertmanager, se tienen que cumplir todos: team=\"shop\", severity=~\"critical|warning\", env!=\"dev\". El de serie quita Watchdog e InfoInhibitor, que siempre están activas. Vacío: todas.",
+                "de": "Alertmanager-Matcher, alle müssen zutreffen: team=\"shop\", severity=~\"critical|warning\", env!=\"dev\". Der vorgegebene lässt Watchdog und InfoInhibitor weg, die immer feuern. Leer: alle Alarme.",
+                "zh-Hans": "Alertmanager 匹配器，须全部满足：team=\"shop\"、severity=~\"critical|warning\"、env!=\"dev\"。默认排除始终触发的 Watchdog 和 InfoInhibitor。留空：所有警报。",
+                "zh-Hant": "Alertmanager 比對條件，須全部符合：team=\"shop\"、severity=~\"critical|warning\"、env!=\"dev\"。預設排除一直觸發的 Watchdog 與 InfoInhibitor。留空：所有警報。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "",
+              "x-ui": {
+                "placeholder": "team=\"shop\""
+              },
+              "type": "string"
+            },
+            "maxItems": 20
+          },
+          "includeSilenced": {
+            "title": "Include silenced and inhibited alerts",
+            "description": "Shown dimmed in the list, never full screen.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Include silenced and inhibited alerts",
+                "es": "Incluir las alertas silenciadas e inhibidas",
+                "de": "Stummgeschaltete und unterdrückte Alarme einschließen",
+                "zh-Hans": "包括已静默和被抑制的警报",
+                "zh-Hant": "包含已靜音和被抑制的警報"
+              },
+              "help": {
+                "en": "Shown dimmed in the list, never full screen.",
+                "es": "Se ven atenuadas en la lista, nunca a pantalla completa.",
+                "de": "Gedimmt in der Liste, nie im Vollbild.",
+                "zh-Hans": "在列表中淡色显示，从不全屏。",
+                "zh-Hant": "在清單中淡色顯示，從不全螢幕。"
+              }
+            },
+            "type": "boolean"
+          },
+          "fullScreen": {
+            "title": "Full-screen alerts",
+            "description": "Which alerts take the panel over (severity critical is red, warning amber, the rest blue). Once seen in Kiosko, an alert stays hidden while it keeps firing.",
+            "default": "critical",
+            "x-ui": {
+              "label": {
+                "en": "Full-screen alerts",
+                "es": "Avisos a pantalla completa",
+                "de": "Vollbild-Warnungen",
+                "zh-Hans": "全屏提醒",
+                "zh-Hant": "全螢幕提醒"
+              },
+              "help": {
+                "en": "Which alerts take the panel over (severity critical is red, warning amber, the rest blue). Once seen in Kiosko, an alert stays hidden while it keeps firing.",
+                "es": "Qué alertas ocupan el panel (severidad critical en rojo, warning en ámbar, el resto en azul). Una vez vista en Kiosko, sigue oculta mientras siga activa.",
+                "de": "Welche Alarme das Panel übernehmen (Schweregrad critical rot, warning gelb, der Rest blau). In Kiosko als gesehen markiert, bleibt ein Alarm verborgen, solange er feuert.",
+                "zh-Hans": "哪些警报占满副屏（severity 为 critical 显示红色，warning 琥珀色，其余蓝色）。在 Kiosko 中标记为已读后，警报持续触发期间不再显示。",
+                "zh-Hant": "哪些警報佔滿面板（severity 為 critical 顯示紅色，warning 琥珀色，其餘藍色）。在 Kiosko 中標記為已讀後，警報持續觸發期間不再顯示。"
+              },
+              "labels": {
+                "critical": {
+                  "en": "Only critical ones",
+                  "es": "Solo las críticas",
+                  "de": "Nur kritische",
+                  "zh-Hans": "仅严重",
+                  "zh-Hant": "僅嚴重"
+                },
+                "warn": {
+                  "en": "Warnings and critical ones",
+                  "es": "Avisos y críticas",
+                  "de": "Warnungen und kritische",
+                  "zh-Hans": "警告和严重",
+                  "zh-Hant": "警告與嚴重"
+                },
+                "info": {
+                  "en": "All",
+                  "es": "Todas",
+                  "de": "Alle",
+                  "zh-Hans": "全部",
+                  "zh-Hant": "全部"
+                },
+                "off": {
+                  "en": "None",
+                  "es": "Ninguna",
+                  "de": "Keine",
+                  "zh-Hans": "无",
+                  "zh-Hant": "無"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "critical",
+              "warn",
+              "info",
+              "off"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "metrics/grafana",
+      "name": {
+        "en": "Grafana",
+        "es": "Grafana",
+        "de": "Grafana",
+        "zh-Hans": "Grafana",
+        "zh-Hant": "Grafana"
+      },
+      "description": {
+        "en": "A Grafana whose panels the panel widget draws, with a read-only token. Add a profile for each Grafana.",
+        "es": "Una Grafana cuyos paneles dibuja el widget de panel, con un token de solo lectura. Añade un perfil por Grafana.",
+        "de": "Ein Grafana, dessen Panels das Panel-Widget zeichnet, mit einem Nur-Lese-Token. Lege für jedes Grafana ein Profil an.",
+        "zh-Hans": "面板小组件从中绘制面板的 Grafana，使用只读令牌。每个 Grafana 添加一个配置。",
+        "zh-Hant": "面板小工具從中繪製面板的 Grafana，使用唯讀權杖。每個 Grafana 新增一個設定檔。"
+      },
+      "polled": true,
+      "intervalMs": 600000,
+      "profiles": true,
+      "options": {
+        "default": {
+          "url": "",
+          "token": "",
+          "user": "",
+          "password": ""
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "url": {
+            "title": "Address",
+            "description": "Of Grafana, as you open it in the browser. It needs its image renderer (the grafana-image-renderer plugin or service) to draw panels.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Address",
+                "es": "Dirección",
+                "de": "Adresse",
+                "zh-Hans": "地址",
+                "zh-Hant": "位址"
+              },
+              "help": {
+                "en": "Of Grafana, as you open it in the browser. It needs its image renderer (the grafana-image-renderer plugin or service) to draw panels.",
+                "es": "De Grafana, tal como la abres en el navegador. Necesita su renderizador de imágenes (el plugin o servicio grafana-image-renderer) para dibujar paneles.",
+                "de": "Von Grafana, so wie du es im Browser öffnest. Zum Zeichnen von Panels braucht es seinen Bild-Renderer (Plugin oder Dienst grafana-image-renderer).",
+                "zh-Hans": "Grafana 的地址，即你在浏览器中打开的地址。绘制面板需要它的图像渲染器（grafana-image-renderer 插件或服务）。",
+                "zh-Hant": "Grafana 的位址，即你在瀏覽器中開啟的位址。繪製面板需要它的影像算繪器（grafana-image-renderer 外掛或服務）。"
+              },
+              "placeholder": "https://grafana.example.com",
+              "format": "url"
+            },
+            "x-risk": "network",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "description": "A service account token with the Viewer role (Administration → Users and access → Service accounts): it can only look. Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Token",
+                "es": "Token",
+                "de": "Token",
+                "zh-Hans": "令牌",
+                "zh-Hant": "權杖"
+              },
+              "help": {
+                "en": "A service account token with the Viewer role (Administration → Users and access → Service accounts): it can only look.",
+                "es": "Un token de cuenta de servicio con el rol Viewer (Administración → Usuarios y acceso → Cuentas de servicio): solo puede mirar.",
+                "de": "Ein Token eines Dienstkontos mit der Rolle Viewer (Verwaltung → Benutzer und Zugriff → Dienstkonten): Es kann nur ansehen.",
+                "zh-Hans": "具有 Viewer 角色的服务账号令牌（管理 → 用户和访问 → 服务账号）：只能查看。",
+                "zh-Hant": "具有 Viewer 角色的服務帳號權杖（管理 → 使用者與存取 → 服務帳號）：只能檢視。"
+              },
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          },
+          "user": {
+            "title": "User (basic auth)",
+            "description": "For a server behind a password (a reverse proxy, the server's own web config). With a token, the token is used.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "User (basic auth)",
+                "es": "Usuario (autenticación básica)",
+                "de": "Benutzer (Basic Auth)",
+                "zh-Hans": "用户名（基本认证）",
+                "zh-Hant": "使用者名稱（基本驗證）"
+              },
+              "help": {
+                "en": "For a server behind a password (a reverse proxy, the server's own web config). With a token, the token is used.",
+                "es": "Para un servidor con contraseña (un proxy inverso, la configuración web del propio servidor). Si hay token, se usa el token.",
+                "de": "Für einen Server mit Passwort (ein Reverse-Proxy, die Web-Konfiguration des Servers). Mit Token wird das Token verwendet.",
+                "zh-Hans": "用于有密码保护的服务器（反向代理、服务器自己的 Web 配置）。填了令牌时使用令牌。",
+                "zh-Hant": "用於有密碼保護的伺服器（反向代理、伺服器本身的 Web 設定）。填了權杖時使用權杖。"
+              },
+              "advanced": true
+            },
+            "type": "string"
+          },
+          "password": {
+            "title": "Password (basic auth)",
+            "description": "Secret: leave it empty (or a placeholder such as \"<token>\"). Kiosko keeps the value it already has, or asks for it in the editor.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Password (basic auth)",
+                "es": "Contraseña (autenticación básica)",
+                "de": "Passwort (Basic Auth)",
+                "zh-Hans": "密码（基本认证）",
+                "zh-Hant": "密碼（基本驗證）"
+              },
+              "advanced": true,
+              "secret": true
+            },
+            "x-secret": true,
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "interludes": [],
+  "templates": [
+    {
+      "id": "metrics",
+      "name": {
+        "en": "Metrics",
+        "es": "Métricas",
+        "de": "Metriken",
+        "zh-Hans": "指标",
+        "zh-Hant": "指標"
+      },
+      "icon": "chart-line",
+      "widgets": [
+        "metrics/stat",
+        "metrics/lights",
+        "metrics/chart",
+        "metrics/alerts"
+      ],
+      "layouts": [
+        "wide",
+        "tall"
+      ]
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/kiosko-lcd/kiosko-plugin-metrics/issues",
+    "docs": "https://github.com/kiosko-lcd/kiosko-plugin-metrics#readme"
+  },
+  "resources": {
+    "memoryMb": 30,
+    "cpu": "low"
+  }
+}

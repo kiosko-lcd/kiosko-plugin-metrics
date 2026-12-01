@@ -1,0 +1,14 @@
+kiosko-plugin-metrics
+Copyright (c) Loksly. MIT licence (see LICENSE).
+
+It talks to Prometheus (https://prometheus.io), Alertmanager, Grafana
+(https://grafana.com) and the servers that answer their HTTP APIs
+(VictoriaMetrics, Thanos, Mimir, Cortex) over HTTP; it contains no code of
+theirs.
+
+The test fixtures in src/fixtures are answers of real servers, recorded
+with scripts/capture-fixtures.ts from the containers scripts/e2e.sh starts
+(Prometheus 3.16.0, Alertmanager 0.35.1, Grafana 13.3.2 with its image
+renderer, VictoriaMetrics 1.157.0): metrics of those servers themselves and
+of targets that don't exist, nothing of anyone's infrastructure.
+grafana-render-320x200.png is a picture Grafana drew of a test dashboard.
