@@ -16,6 +16,12 @@ import { fixtureBytes } from './test-helpers.ts';
 const NOW = Date.UTC(2026, 11, 1, 11, 0);
 const q = (o: Partial<QueryData>): QueryData => ({ state: 'ok', at: NOW, kind: 'vector', series: [], total: 0, ...o });
 const has = (texts: string[], re: RegExp) => texts.some((t) => re.test(t));
+/**
+ * `full` is drawn whole, or cut with "…" where the tile ends keeping at least
+ * half of it: where exactly it is cut depends on the panel's font.
+ */
+const shows = (texts: string[], full: string) =>
+  texts.some((t) => t === full || (t.endsWith('…') && t.length > full.length / 2 && full.startsWith(t.slice(0, -1).trimEnd())));
 
 test('every widget paints its demo inside its box, at its smallest and its preferred size', () => {
   for (const w of [stat, chart, lights, alertsList, panel]) {
@@ -95,8 +101,8 @@ test('Traffic lights: a light per series, the ones that need a look first when n
 test('Alerts: the firing ones, critical first, with what, where and for how long', () => {
   const r = renderWidget(alertsList, { now: NOW, size: { w: 480, h: 240 } });
   assert.deepEqual(r.texts.filter((t) => /^\d+ (min|h)$/.test(t)), ['18 min', '42 min', '3 h']);
-  assert.ok(r.texts.includes('Disk of db-2 will fill in 4 hours'));
-  assert.ok(r.texts.includes('db-2:9100 · DiskWillFillIn4Hours'));
+  assert.ok(shows(r.texts, 'Disk of db-2 will fill in 4 hours'), r.texts.join('|'));
+  assert.ok(r.texts.includes('db-2:9100 · DiskWillFillIn4Hours'), r.texts.join('|'));
   assert.equal(widgetState(alertsList, 'urgent', { now: NOW }), true);
   const filtered = { alerts: ['!DiskWill*'], rows: 0, layout: 'auto' };
   assert.equal(widgetState(alertsList, 'urgent', { now: NOW, options: filtered }), false);
