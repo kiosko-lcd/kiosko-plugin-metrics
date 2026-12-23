@@ -9,7 +9,7 @@
     "zh-Hans": "你的指标",
     "zh-Hant": "你的指標"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": {
     "en": "Prometheus, Alertmanager and Grafana on your panel: any PromQL query as a big number, a chart of the last hour or traffic lights with thresholds; the alerts firing, the critical ones full screen; and Grafana panels as Grafana draws them. Also VictoriaMetrics, Thanos and Mimir, several servers at once.",
     "es": "Prometheus, Alertmanager y Grafana en tu panel: cualquier consulta PromQL como número grande, gráfica de la última hora o semáforo con umbrales; las alertas activas, las críticas a pantalla completa; y paneles de Grafana tal como los dibuja Grafana. También VictoriaMetrics, Thanos y Mimir, varios servidores a la vez.",

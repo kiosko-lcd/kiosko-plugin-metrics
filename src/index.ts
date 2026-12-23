@@ -17,12 +17,13 @@ import { SOURCES } from './sources.ts';
 import { stat } from './stat.ts';
 
 export { alertmanagerSource, grafanaSource, prometheusSource } from './sources.ts';
+import { VERSION } from './http.ts';
 export { alertsList, chart, lights, panel, stat };
 
 export default definePlugin({
   id: 'metrics',
   name: L('Your metrics', 'Tus métricas', 'Deine Metriken', '你的指标', '你的指標'),
-  version: '0.1.0',
+  version: VERSION,
   description: L(
     'Prometheus, Alertmanager and Grafana on your panel: any PromQL query as a big number, a chart of the last hour or traffic lights with thresholds; the alerts firing, the critical ones full screen; and Grafana panels as Grafana draws them. Also VictoriaMetrics, Thanos and Mimir, several servers at once.',
     'Prometheus, Alertmanager y Grafana en tu panel: cualquier consulta PromQL como número grande, gráfica de la última hora o semáforo con umbrales; las alertas activas, las críticas a pantalla completa; y paneles de Grafana tal como los dibuja Grafana. También VictoriaMetrics, Thanos y Mimir, varios servidores a la vez.',

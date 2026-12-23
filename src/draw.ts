@@ -220,16 +220,29 @@ export function drawLight(g: Graphics, ctx: Pick<Ctx, 'kit' | 'theme'>, cx: numb
 
 /**
  * Series colours after the first (which takes the theme's accent): apart
- * from each other on dark and light themes, and none of them the red,
- * amber or green a threshold paints.
+ * from each other, and none of them the red, amber or green a threshold
+ * paints. `SERIES_ON_LIGHT` are the same hues, darker, for light themes.
  */
 export const SERIES_COLORS = ['#a78bfa', '#2dd4bf', '#f472b6', '#38bdf8', '#e879f9', '#94a3b8', '#818cf8', '#22d3ee'];
+export const SERIES_ON_LIGHT = ['#7c3aed', '#0f766e', '#be185d', '#0369a1', '#a21caf', '#475569', '#4338ca', '#0e7490'];
 
 /** On e-ink (the `ink` themes) there is only black: series are told apart by their dashes. */
 export const isInk = (ctx: Pick<Ctx, 'theme'>) => ctx.theme.id.startsWith('ink');
 
+/** Whether a colour is dark. The SDK's `isDarkTheme` says the same from Kiosko 0.2.21; this works with older ones too. */
+export const darkColour = (c: string): boolean => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(c.trim());
+  const n = m ? parseInt(m[1]!, 16) : 0;
+  return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 128;
+};
+
 /** The colour of series `i`. */
-export const seriesColor = (ctx: Pick<Ctx, 'theme'>, i: number): string => (isInk(ctx) ? ctx.theme.colors.ink : i === 0 ? ctx.theme.colors.accent : SERIES_COLORS[(i - 1) % SERIES_COLORS.length]!);
+export function seriesColor(ctx: Pick<Ctx, 'theme'>, i: number): string {
+  if (isInk(ctx)) return ctx.theme.colors.ink;
+  if (i === 0) return ctx.theme.colors.accent;
+  const set = darkColour(ctx.theme.colors.surface) ? SERIES_COLORS : SERIES_ON_LIGHT;
+  return set[(i - 1) % set.length]!;
+}
 
 /** The dashes of series `i` on e-ink; solid elsewhere. */
 export const seriesDash = (ctx: Pick<Ctx, 'theme'>, i: number): number[] => (isInk(ctx) && i > 0 ? [[6, 4], [2, 3], [8, 3, 2, 3]][(i - 1) % 3]! : []);

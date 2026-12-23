@@ -15,7 +15,7 @@
 import { t, type Localized } from '@kiosko/sdk';
 import { L } from './i18n.ts';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const AGENT = `kiosko-plugin-metrics/${VERSION} Kiosko (+https://kioskolcd.dev)`;
 
 /** How a source reaches its server. */
