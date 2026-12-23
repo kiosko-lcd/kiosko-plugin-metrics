@@ -7,7 +7,7 @@
  * asked is fitted too, and the editor's preview says how to start it.
  */
 import { defineWidget, t, type FetchContext, type FetchSize, type Graphics, type Image } from '@kiosko/sdk';
-import { clamp, clipped, drawMessage, lineHeight, MIN_PX, type Ctx } from './draw.ts';
+import { clamp, clipped, darkColour, drawMessage, lineHeight, MIN_PX, type Ctx } from './draw.ts';
 import { parsePanelLink, renderPanel, type RenderOptions } from './grafana.ts';
 import { connection, failureOf, type Failure, type Fetch } from './http.ts';
 import { L } from './i18n.ts';
@@ -114,13 +114,6 @@ export interface Asked {
  */
 export const grafanaTheme = (choice: PanelOpts['theme'], size: Pick<FetchSize, 'dark'> | undefined): 'dark' | 'light' =>
   choice === 'kiosko' ? (size?.dark === false ? 'light' : 'dark') : choice;
-
-/** Whether a colour is dark. The SDK's `isDarkTheme` says the same from Kiosko 0.2.21; this works with older ones too. */
-const darkColour = (c: string): boolean => {
-  const m = /^#?([0-9a-f]{6})$/i.exec(c.trim());
-  const n = m ? parseInt(m[1]!, 16) : 0;
-  return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 128;
-};
 
 /** Without the tile's size (Kiosko before 0.2.21, or before the screen has laid it out). */
 export const FALLBACK = { width: 480, height: 300 };

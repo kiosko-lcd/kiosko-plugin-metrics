@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadImage } from '@napi-rs/canvas';
+import { themeById } from '@kiosko/sdk';
 import { renderWidget, widgetState } from '@kiosko/sdk/testing';
 import type { AlertsData } from './alertmanager.ts';
 import { alertsList } from './alerts-list.ts';
 import { chart } from './chart.ts';
+import { SERIES_COLORS, SERIES_ON_LIGHT, seriesColor } from './draw.ts';
 import { demoAlerts } from './demo.ts';
 import { lights } from './lights.ts';
 import { panel, type PanelData } from './panel.ts';
@@ -151,4 +153,18 @@ test('Alerts: two that differ only at the end of their names are cut in the midd
       assert.notEqual(words.slice(0, half).join(' · '), words.slice(half).join(' · '), `${layout} ${w}: ${r.texts.join(' | ')}`);
     }
   }
+});
+
+test('series colours: darker ones on a light theme, each readable on its card; the ink alone on e-ink', () => {
+  const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+  const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05); };
+  for (const [id, set] of [['midnight', SERIES_COLORS], ['phosphor', SERIES_COLORS], ['paper', SERIES_ON_LIGHT]] as const) {
+    const theme = themeById(id);
+    set.forEach((c, i) => {
+      assert.equal(seriesColor({ theme }, i + 1), c);
+      assert.ok(contrast(c, theme.colors.surface) >= 4.5, `${c} on ${id}: ${contrast(c, theme.colors.surface).toFixed(1)}`);
+    });
+  }
+  const ink = themeById('ink');
+  assert.equal(seriesColor({ theme: ink }, 3), ink.colors.ink);
 });
