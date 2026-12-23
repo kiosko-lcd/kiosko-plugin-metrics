@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { ApiError, call, callJson, connection, connOf, errorText, failureOf, keep, type Conn } from './http.ts';
+import { ApiError, call, callJson, connection, connOf, errorText, failureOf, keep, type Conn, VERSION } from './http.ts';
 import { answer, ERRORS, failed, fakeFetch, refused } from './test-helpers.ts';
 
 const opts = (o: Partial<Parameters<typeof connOf>[0]>) => ({ url: '', token: '', user: '', password: '', ...o });
@@ -109,7 +109,7 @@ test('through real HTTP: POST form, credentials, tenant and our User-Agent reach
     assert.equal(seen.url, '/prometheus/api/v1/query');
     assert.equal(seen.headers.authorization, `Basic ${Buffer.from('me:pw').toString('base64')}`);
     assert.equal(seen.headers['x-scope-orgid'], 'team-a');
-    assert.match(String(seen.headers['user-agent']), /^kiosko-plugin-metrics\/0\.1\.0 Kiosko/);
+    assert.match(String(seen.headers['user-agent']), new RegExp(`^kiosko-plugin-metrics/${VERSION.replaceAll('.', '\\.')} Kiosko`));
     assert.equal(new URLSearchParams(seen.body).get('query'), 'sum(up{job="a b"})');
     const g = await callJson(c, '/api/v2/alerts', { params: { filter: ['a="1"', 'b!="2"'] }, maxBytes: 1e6 });
     assert.ok(g);
