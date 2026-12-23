@@ -1,6 +1,6 @@
 {
   "name": "kiosko-plugin-metrics",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Prometheus, Alertmanager and Grafana on your panel: any PromQL query as a big number, a chart of the last hour or traffic lights with thresholds; the alerts firing, the critical ones full screen; and Grafana panels as Grafana draws them. Also VictoriaMetrics, Thanos and Mimir, several servers at once.",
   "type": "module",
   "license": "MIT",
